@@ -3,9 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Arrow Escape</title>
-<!-- Load the SDK before the game code -->
-<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<!-- Google SEO Tags -->
+<title>Arrow Escape - Free Online Logic Puzzle Game</title>
+<meta name="description" content="Play Arrow Escape online for free! Tap arrows to slide them out in the right order, solve brain-teasing puzzles, and challenge your friends.">
+<meta name="keywords" content="Arrow Escape, arrow puzzle game, free online puzzle, logic game, brain teaser, web game">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="DkgGbtIVmZ6slo7ppQhr65LdFgAm5nxBZHlhPbSnKtg" />
+<!-- Social share preview -->
+<meta property="og:title" content="Arrow Escape - Can you solve this puzzle?">
+<meta property="og:description" content="Tap an arrow to slide it out without colliding! Play Arrow Escape free in your browser.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://kamrul725047-sudo.github.io/arrow-escape/">
+<meta property="og:url" content="https://kamrul725047-sudo.github.io/arrow-escape/">
 <style>
 :root{--bg:#fff;--ink:#0f1030;--v:#7c3aed;--soft:#efeafd;--red:#f4475b}
 *{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
@@ -62,8 +71,8 @@ h4{padding:18px 20px 8px;font-size:12px;letter-spacing:1px;opacity:.55}
 <main id="set" class="page" hidden>
  <h4>WALLET</h4>
  <div class="card">
-  <div class="row"><i class="ic">♥</i><p><b>Hearts</b><small>Earned from ads. Each level also gives 2.</small></p><button class="chip red hw"></button></div>
-  <div class="row"><i class="ic">✦</i><p><b>Hints</b><small>Earned from ads. Each level also gives 2.</small></p><button class="chip v hc"></button></div>
+  <div class="row"><i class="ic">♥</i><p><b>Hearts</b><small>Free refills you collect. Each level also gives 2.</small></p><button class="chip red hw"></button></div>
+  <div class="row"><i class="ic">✦</i><p><b>Hints</b><small>Free refills you collect. Each level also gives 2.</small></p><button class="chip v hc"></button></div>
  </div>
  <h4>PREFERENCES</h4>
  <div class="card">
@@ -78,9 +87,9 @@ h4{padding:18px 20px 8px;font-size:12px;letter-spacing:1px;opacity:.55}
 <section id="game">
  <header><button id="back">Back</button><b id="lv"></b><span id="hearts"></span><span class="chips"><button class="chip red hw"></button><button class="chip v hc"></button></span></header>
  <div id="board"></div>
- <div id="tools"><button id="hint" class="v">Hint</button><button id="ad">▶ Ad +1 hint</button><button id="adh">▶ Ad +1 ♥</button><button id="again">Restart</button></div>
+ <div id="tools"><button id="hint" class="v">Hint</button><button id="ad">Free +1 hint</button><button id="adh">Free +1 ♥</button><button id="again">Restart</button><button id="share2">Challenge a Friend</button></div>
 </section>
-<div id="msg"><div id="ms"></div><h1 id="mt"></h1><button id="mb" class="v"></button><button id="mw" class="red">▶ Watch ad for 1 ♥</button><button id="mh">Home</button></div>
+<div id="msg"><div id="ms"></div><h1 id="mt"></h1><button id="mb" class="v"></button><button id="mw" class="red">Get 1 free ♥</button><button id="share">Share with friends</button><button id="mh">Home</button></div>
 
 <script>
 const $=id=>document.getElementById(id), DIR=[[1,0],[0,1],[-1,0],[0,-1]], C=20;
@@ -148,7 +157,7 @@ function build(rand,mask){
 }
 
 function start(n){
- if(freeLevel!==n){free=2;freeLevel=n}miss=used=0;L=n;gen++;play(true);combo=0;busy=false;hearts=2;$('msg').style.display='none';$('game').style.display='flex';
+ if(freeLevel!==n){free=2;freeLevel=n}miss=used=0;L=n;gen++;combo=0;busy=false;hearts=2;$('msg').style.display='none';$('game').style.display='flex';
  W=Math.min(22+(n/2|0),32);H=Math.round(W*1.3);
  const rand=rng(n*9973),shape=SHAPES[(n-1)%SHAPES.length],mask=[];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)mask.push(shape((x+.5)/W*2-1,(y+.5)/H*2-1));
@@ -223,11 +232,11 @@ function tap(k){
    a.p.forEach(c=>owner[c]=-1);a.done=true;a.line.remove();a.tip.remove();
    if(arrows.every(a=>a.done))win();
   }else{miss++;if(hearts)hearts--;else if(S.hw){S.hw--;save()}hud();
-    if(!hearts&&!S.hw){play(false);show('Out of lives','Try again',()=>start(L));$('mw').hidden=false}}
+    if(!hearts&&!S.hw){show('Out of lives','Try again',()=>start(L));$('mw').hidden=false}}
  })(t0);
 }
 function win(){
- play(false);
+ 
  free=2;freeLevel=0;
  if(L===S.open){S.open++;save()}
  hud();beep(880);confetti();const st=Math.max(1,3-miss-(used?1:0));S.stars[L]=Math.max(st,S.stars[L]||0);save();
@@ -253,7 +262,7 @@ function hud(){
  $('snd').classList.toggle('on',!!S.sound);
 }
 function home(){
- play(false);
+ 
  gen++;$('game').style.display=$('msg').style.display='none';
  $('play').textContent='Play level '+S.open;$('play').onclick=()=>start(S.open);
  $('levels').replaceChildren(...Array.from({length:S.open+11},(_,i)=>{
@@ -273,27 +282,19 @@ $('hint').onclick=()=>{
  arrows[k].hinted=true;color(arrows[k],'var(--v)');used++;if(free)free--;else S.wallet--;save();hud();
 };
 // DEMO: put your real rewarded-ad SDK call here and add the hint only in its reward callback
-// CrazyGames SDK: works only on CrazyGames and localhost
-let sdk=null,adBusy=false,playing=false;
-function play(on){playing=on;try{sdk&&sdk.game[on?'gameplayStart':'gameplayStop']()}catch(e){}}
-(async()=>{try{const c=window.CrazyGames&&window.CrazyGames.SDK;if(!c)return;await c.init();
- if(c.environment!=='disabled'){sdk=c;if(playing)play(true)}}catch(e){console.log('SDK init failed',e)}})();
-
-// Rewarded ad: the reward is given only in adFinished
+// DEMO ad: replace with a real rewarded-ad SDK and call done() only in its reward callback
+let adBusy=false;
 function watchAd(b,done){
  if(adBusy)return;
- const label=b.textContent,wasPlaying=playing;
- const end=ok=>{adBusy=false;document.body.style.pointerEvents='';b.textContent=label;
-  if(ok){done();save();hud()}else{b.textContent='No ad available';setTimeout(()=>b.textContent=label,2000)}
-  if(wasPlaying&&$('game').style.display==='flex')play(true)};
- if(!sdk)return end(false);
- adBusy=true;document.body.style.pointerEvents='none';b.textContent='Loading ad...';play(false);
- try{sdk.ad.requestAd('rewarded',{adStarted:()=>{},adFinished:()=>end(true),adError:e=>{console.log('Ad error',e);end(false)}})}
- catch(e){end(false)}
+ const label=b.textContent;let t=5;adBusy=true;document.body.style.pointerEvents='none';b.textContent='Ready in '+t;
+ const i=setInterval(()=>{if(--t){b.textContent='Ready in '+t;return}
+  clearInterval(i);adBusy=false;document.body.style.pointerEvents='';b.textContent=label;done();save();hud()},1000);
 }
 $('ad').onclick=e=>watchAd(e.target,()=>S.wallet++);
 $('adh').onclick=e=>watchAd(e.target,()=>S.hw++);
-$('mw').onclick=e=>{const id=gen;watchAd(e.target,()=>{S.hw++;if(id===gen){$('msg').style.display='none';play(true)}})};
+$('mw').onclick=e=>{const id=gen;watchAd(e.target,()=>{S.hw++;if(id===gen)$('msg').style.display='none'})};
+$('share').onclick=$('share2').onclick=async e=>{const d={title:'Arrow Escape',text:'I reached level '+L+' in Arrow Escape. Can you beat me?',url:location.href},b=e.target;
+ try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);const t=b.textContent;b.textContent='Link copied';setTimeout(()=>b.textContent=t,2000)}}catch(x){}};
 $('snd').onclick=()=>{S.sound=!S.sound;save();hud()};
 $('theme').onclick=()=>{S.dark=!S.dark;save();hud()};
 onresize=size;home();
