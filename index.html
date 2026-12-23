@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- Google SEO Tags -->
-<title>Arrow Escape - Free Online Logic Puzzle Game</title>
-<meta name="description" content="Play Arrow Escape online for free! Tap arrows to slide them out in the right order, solve brain-teasing puzzles, and challenge your friends.">
-<meta name="keywords" content="Arrow Escape, arrow puzzle game, free online puzzle, logic game, brain teaser, web game">
+<title>Arro - Free Online Arrow Puzzle Game</title>
+<meta name="description" content="Play Arro online for free! Tap arrows to slide them out in the right order, solve brain-teasing logic puzzles, and challenge your friends.">
+<meta name="keywords" content="Arro, Arro game, arrow puzzle game, free online puzzle, logic game, web game">
 <meta name="robots" content="index, follow">
 <meta name="google-site-verification" content="DkgGbtIVmZ6slo7ppQhr65LdFgAm5nxBZHlhPbSnKtg" />
+<link rel="canonical" href="https://arro34.github.io/">
 <!-- Social share preview -->
-<meta property="og:title" content="Arrow Escape - Can you solve this puzzle?">
-<meta property="og:description" content="Tap an arrow to slide it out without colliding! Play Arrow Escape free in your browser.">
+<meta property="og:title" content="Arro - Can you solve this puzzle?">
+<meta property="og:description" content="Tap an arrow to slide it out without colliding! Play Arro free in your browser.">
 <meta property="og:type" content="website">
-<link rel="canonical" href="https://kamrul725047-sudo.github.io/arrow-escape/">
-<meta property="og:url" content="https://kamrul725047-sudo.github.io/arrow-escape/">
+<meta property="og:url" content="https://arro34.github.io/">
 <style>
 :root{--bg:#fff;--ink:#0f1030;--v:#7c3aed;--soft:#efeafd;--red:#f4475b}
 *{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
@@ -66,7 +66,7 @@ h4{padding:18px 20px 8px;font-size:12px;letter-spacing:1px;opacity:.55}
 </style>
 </head>
 <body>
-<header><h2 id="title">Arrow Escape</h2><span class="chips"><button class="chip red hw"></button><button class="chip v hc"></button></span></header>
+<header><h2 id="title">Arro</h2><span class="chips"><button class="chip red hw"></button><button class="chip v hc"></button></span></header>
 <main id="home" class="page"><button id="play" class="v"></button><div id="levels"></div></main>
 <main id="set" class="page" hidden>
  <h4>WALLET</h4>
@@ -293,7 +293,7 @@ function watchAd(b,done){
 $('ad').onclick=e=>watchAd(e.target,()=>S.wallet++);
 $('adh').onclick=e=>watchAd(e.target,()=>S.hw++);
 $('mw').onclick=e=>{const id=gen;watchAd(e.target,()=>{S.hw++;if(id===gen)$('msg').style.display='none'})};
-$('share').onclick=$('share2').onclick=async e=>{const d={title:'Arrow Escape',text:'I reached level '+L+' in Arrow Escape. Can you beat me?',url:location.href},b=e.target;
+$('share').onclick=$('share2').onclick=async e=>{const d={title:'Arro',text:'I reached level '+L+' in Arro. Can you beat me?',url:location.href},b=e.target;
  try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);const t=b.textContent;b.textContent='Link copied';setTimeout(()=>b.textContent=t,2000)}}catch(x){}};
 $('snd').onclick=()=>{S.sound=!S.sound;save();hud()};
 $('theme').onclick=()=>{S.dark=!S.dark;save();hud()};
