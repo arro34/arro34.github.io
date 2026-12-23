@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Google SEO Tags -->
+<title>Arro - Free Online Arrow Puzzle Game</title>
+<meta name="description" content="Play Arro online for free! Tap arrows to slide them out in the right order, solve brain-teasing logic puzzles, and challenge your friends.">
+<meta name="keywords" content="Arro, Arro game, arrow puzzle game, free online puzzle, logic game, web game">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="DkgGbtIVmZ6slo7ppQhr65LdFgAm5nxBZHlhPbSnKtg" />
+<link rel="canonical" href="https://arro34.github.io/">
+<!-- Social share preview -->
+<meta property="og:title" content="Arro - Can you solve this puzzle?">
+<meta property="og:description" content="Tap an arrow to slide it out without colliding! Play Arro free in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arro34.github.io/">
+<style>
+:root{--bg:#fff;--ink:#0f1030;--v:#7c3aed;--soft:#efeafd;--red:#f4475b}
+*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
+html,body{height:100%;background:var(--bg);color:var(--ink)}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:8px}
+button{border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-size:15px;font-weight:700;padding:10px 14px}
+.v{background:var(--v);color:#fff}
+.page{flex:1;overflow:auto;min-height:0}
+#levels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px}
+#levels button{aspect-ratio:1;font-size:18px}
+#levels button:disabled{opacity:.4}
+#play{display:block;width:calc(100% - 32px);margin:8px 16px;padding:18px;font-size:20px}
+nav{display:flex;border-top:1px solid var(--soft)}
+nav button{flex:1;background:none;border-radius:0;padding:14px}
+nav .on{color:var(--v)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:18px 16px;border-bottom:1px solid var(--soft)}
+#game,#msg{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column}
+#game{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#hearts{color:var(--red);font-size:24px}
+#board{flex:1;overflow:hidden;display:flex;min-height:0;touch-action:none}
+svg{margin:auto;flex:none}
+#tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px}
+#msg{align-items:center;justify-content:center;gap:16px;background:var(--bg);text-align:center}
+[hidden]{display:none!important}
+.dark{--bg:#12131f;--ink:#eef0ff;--soft:#25263b;color-scheme:dark}
+nav{padding:8px 12px 10px;gap:8px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px;font-size:12px;opacity:.65}
+nav svg{margin:0;width:56px;height:30px;padding:4px 16px;border-radius:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .on{opacity:1}
+nav .on svg{background:var(--soft)}
+.red{background:var(--red);color:#fff}
+.chips{display:flex;gap:6px}
+.chip{font-size:12px;padding:5px 9px;border-radius:20px;white-space:nowrap}
+h4{padding:18px 20px 8px;font-size:12px;letter-spacing:1px;opacity:.55}
+.card{margin:0 16px;border:1px solid var(--soft);border-radius:18px;overflow:hidden}
+.card .row{gap:12px;padding:14px;justify-content:flex-start}
+.card .row+.row{border-top:1px solid var(--soft)}
+.card .row:last-child{border-bottom:0}
+.card p{flex:1}.card small{display:block;opacity:.65;font-size:13px;margin-top:2px}
+.ic{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--soft);font-style:normal}
+.sw{width:48px;height:28px;flex:none;padding:3px;border-radius:14px;background:#9a9bb0}
+.sw::after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--v)}.sw.on::after{transform:translateX(20px)}
+#ms{font-size:56px;color:#f5b301;display:flex;gap:6px}
+#ms span{animation:pop .5s backwards}#ms .off{color:var(--soft)}
+@keyframes pop{from{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.3)}}
+#levels button small{display:block;font-size:11px;color:#f5b301}
+</style>
+</head>
+<body>
+<header><h2 id="title">Arro</h2><span class="chips"><button class="chip red hw"></button><button class="chip v hc"></button></span></header>
+<main id="home" class="page"><button id="play" class="v"></button><div id="levels"></div>
+<footer style="padding:24px 20px;font-size:13px;line-height:1.6;opacity:.6"><h2 style="font-size:15px;margin-bottom:6px">How to Play Arro</h2><p>Arro is a free online arrow puzzle game. Tap an arrow to slide it off the board. It can only escape if the path in front of its head is clear, so find the right order. Each level gives you 2 hearts and 2 free hints. Finish without mistakes or hints to earn 3 stars. Pinch to zoom, train your logic and challenge a friend. No download needed.</p></footer></main>
+<main id="set" class="page" hidden>
+ <h4>WALLET</h4>
+ <div class="card">
+  <div class="row"><i class="ic">♥</i><p><b>Hearts</b><small>Free refills you collect. Each level also gives 2.</small></p><button class="chip red hw"></button></div>
+  <div class="row"><i class="ic">✦</i><p><b>Hints</b><small>Free refills you collect. Each level also gives 2.</small></p><button class="chip v hc"></button></div>
+ </div>
+ <h4>PREFERENCES</h4>
+ <div class="card">
+  <div class="row"><i class="ic">🌙</i><p><b>Dark mode</b><small>Easier on the eyes at night</small></p><button id="theme" class="sw" aria-label="Dark mode"></button></div>
+  <div class="row"><i class="ic">🔊</i><p><b>Sound</b><small>Game effects</small></p><button id="snd" class="sw" aria-label="Sound"></button></div>
+ </div>
+ <h4>HOW TO PLAY</h4>
+ <div class="card"><div class="row"><p><small>Tap an arrow to slide it out. Its path ahead must be clear. Finish with no mistakes and no hints to get 3 stars.</small></p></div></div>
+</main>
+<nav><button id="nHome" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button id="nSet"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button></nav>
+
+<section id="game">
+ <header><button id="back">Back</button><b id="lv"></b><span id="hearts"></span><span class="chips"><button class="chip red hw"></button><button class="chip v hc"></button></span></header>
+ <div id="board"></div>
+ <div id="tools"><button id="hint" class="v">Hint</button><button id="ad">Free +1 hint</button><button id="adh">Free +1 ♥</button><button id="again">Restart</button><button id="share2">Challenge a Friend</button></div>
+</section>
+<div id="msg"><div id="ms"></div><h1 id="mt"></h1><button id="mb" class="v"></button><button id="mw" class="red">Get 1 free ♥</button><button id="share">Share with friends</button><button id="mh">Home</button></div>
+
+<script>
+const $=id=>document.getElementById(id), DIR=[[1,0],[0,1],[-1,0],[0,-1]], C=20;
+let S={open:1,wallet:0,hw:0,dark:false,sound:true,stars:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('teer')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('teer',JSON.stringify(S))}catch(e){}};
+let miss=0,used=0,free=2,freeLevel=0,L=1,W,H,arrows,owner,hearts,z=1,tx=0,ty=0,combo=0,busy=false,gen=0;
+
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+
+// हर लेवल की अलग आकृति
+const SHAPES=[
+ (x,y)=>x*x+y*y<=1.1,
+ (x,y)=>{y=-y*1.2+.15;x*=1.15;return (x*x+y*y-1)**3-x*x*y**3<=0},
+ (x,y)=>Math.abs(x)+Math.abs(y)<=1.25,
+ (x,y)=>y<.55?Math.abs(x)<=(y+1)*.65:Math.abs(x)<.3,
+ ()=>true,
+ (x,y)=>Math.abs(x)<.45||Math.abs(y)<.4,
+ (x,y)=>y>-.2?Math.abs(x)<=.8:Math.abs(x)<=(y+1)*1.2,
+ (x,y)=>x*x+y*y<=1.2&&x*x+y*y>=.12,
+ (x,y)=>Math.abs(x)<=.25+Math.abs(y)*.75
+];
+
+// किसी खाने से दिशा d में बोर्ड के बाहर तक के खाने
+function ray(c,d){const r=[];let x=c%W+DIR[d][0],y=(c/W|0)+DIR[d][1];
+ while(x>=0&&y>=0&&x<W&&y<H){r.push(y*W+x);x+=DIR[d][0];y+=DIR[d][1]}return r}
+function near(c){const x=c%W,y=c/W|0;return DIR.map(([a,b])=>x+a>=0&&x+a<W&&y+b>=0&&y+b<H?(y+b)*W+x+a:-1)}
+
+// उल्टे क्रम से पज़ल: नए तीर के सामने का रास्ता खाली होता है, इसलिए हमेशा हल होता है
+function build(rand,mask){
+ const own=Array(W*H).fill(-1),list=[],maxLen=Math.min(22+L,48);
+ const free=c=>c>=0&&mask[c]&&own[c]<0;
+ let loose=[],want=new Set();
+ for(let t=0;t<W*H*6;t++){
+  const h=rand()*W*H|0,d=rand()*4|0;
+  if(!free(h))continue;
+  const r=ray(h,d);if(r.some(c=>own[c]>=0))continue;
+  const no=new Set(r),b=near(h)[(d+2)%4];
+  if(!free(b)||no.has(b))continue;
+  const p=[h,b],used=new Set(p),len=3+rand()*maxLen|0;
+  while(p.length<len){
+   const n=near(p[p.length-1]).filter(c=>free(c)&&!used.has(c)&&!no.has(c));
+   if(!n.length)break;
+   const score=c=>near(c).filter(free).length+rand()*2-(want.has(c)?3:0);
+   const c=n.map(c=>[score(c),c]).sort((a,b)=>a[0]-b[0])[0][1];
+   p.push(c);used.add(c);
+  }
+  if(p.length<3)continue;
+  p.forEach(c=>own[c]=list.length);list.push({p,d});
+  loose=loose.filter(y=>!y.some(c=>used.has(c)));loose.push(r);want=new Set(loose.flat());
+ }
+ // खाली खाने पूँछ बढ़ाकर भरें, हल होने का नियम बनाए रखते हुए
+ const rays=list.map(a=>new Set(ray(a.p[0],a.d)));
+ for(let more=true;more;){more=false;
+  list.forEach((a,k)=>{
+   const c=near(a.p[a.p.length-1]).find(c=>free(c)&&!rays.some((s,j)=>j>=k&&s.has(c)));
+   if(c!==undefined){a.p.push(c);own[c]=k;more=true}
+  });
+ }
+ const open=list.filter((a,k)=>ray(a.p[0],a.d).every(c=>own[c]<0||own[c]===k)).length;
+ const left=own.slice();let todo=list.map((a,k)=>k),waves=0;
+ while(todo.length){const out=todo.filter(k=>ray(list[k].p[0],list[k].d).every(c=>left[c]<0||left[c]===k));
+  if(!out.length)break;out.forEach(k=>list[k].p.forEach(c=>left[c]=-1));todo=todo.filter(k=>!out.includes(k));waves++}
+ return{list,own,score:own.filter(v=>v>=0).length+waves*30-open*60};
+}
+
+function start(n){
+ if(freeLevel!==n){free=2;freeLevel=n}miss=used=0;L=n;gen++;combo=0;busy=false;hearts=2;$('msg').style.display='none';$('game').style.display='flex';
+ W=Math.min(22+(n/2|0),32);H=Math.round(W*1.3);
+ const rand=rng(n*9973),shape=SHAPES[(n-1)%SHAPES.length],mask=[];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)mask.push(shape((x+.5)/W*2-1,(y+.5)/H*2-1));
+ let best;for(let i=0;i<40;i++){const g=build(rand,mask);if(!best||g.score>best.score)best=g}
+ arrows=best.list;owner=best.own;
+ $('lv').textContent='Level '+n;draw();hud();
+}
+
+const pt=c=>[(c%W+.5)*C,((c/W|0)+.5)*C];
+function paint(a,t){
+ const q=a.p.map(pt).reverse(),h=q[q.length-1],[dx,dy]=DIR[a.d];
+ let len=(q.length-1)*C;
+ const far=(W+H)*C;
+ a.line.setAttribute('d','M'+q.join('L')+'L'+[h[0]+dx*far,h[1]+dy*far]);
+ a.line.style.strokeDasharray=len+' 99999';a.line.style.strokeDashoffset=-t;
+ const x=h[0]+dx*t,y=h[1]+dy*t;
+ a.tip.setAttribute('d',`M${x+dx*8} ${y+dy*8}L${x-dy*6} ${y+dx*6}L${x+dy*6} ${y-dx*6}Z`);
+}
+function color(a,c){a.line.style.stroke=c;a.tip.style.fill=c}
+function draw(){
+ const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');
+ s.setAttribute('viewBox',`0 0 ${W*C} ${H*C}`);
+ arrows.forEach(a=>{
+  a.line=s.appendChild(document.createElementNS(NS,'path'));
+  a.tip=s.appendChild(document.createElementNS(NS,'path'));
+  a.line.setAttribute('fill','none');a.line.setAttribute('stroke-width',4);
+  a.line.setAttribute('stroke-linejoin','round');a.line.setAttribute('stroke-linecap','round');
+  color(a,'var(--ink)');paint(a,0);
+ });
+ s.tap=e=>{
+  const m=s.createSVGPoint();m.x=e.clientX;m.y=e.clientY;
+  const p=m.matrixTransform(s.getScreenCTM().inverse());
+  const x=p.x/C|0,y=p.y/C|0;
+  if(x>=0&&y>=0&&x<W&&y<H&&owner[y*W+x]>=0)tap(owner[y*W+x]);
+ };
+ z=1;tx=ty=0;$('board').replaceChildren(s);size();move();
+}
+function size(){const b=$('board'),s=b.firstChild;if(!s)return;
+ const w=Math.min(b.clientWidth-16,(b.clientHeight-16)*W/H);
+ s.setAttribute('width',w);s.setAttribute('height',w*H/W)}
+
+function move(){const s=$('board').firstChild;if(s)s.style.transform=`translate(${tx}px,${ty}px) scale(${z})`}
+function zoomAt(f,x,y){const r=$('board').getBoundingClientRect(),n=Math.max(.6,Math.min(z*f,6)),k=n/z,
+ cx=x-r.left-r.width/2,cy=y-r.top-r.height/2;tx=cx-(cx-tx)*k;ty=cy-(cy-ty)*k;z=n;move()}
+const P=new Map();let moved=0,B=$('board');
+B.onpointerdown=e=>{if(!P.size)moved=0;else moved=99;P.set(e.pointerId,e);B.setPointerCapture(e.pointerId)};
+B.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o.clientX,dy=e.clientY-o.clientY;
+ if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);tx+=dx;ty+=dy;move()}
+ else{const q=[...P.values()].find(v=>v.pointerId!==e.pointerId),d=v=>Math.hypot(v.clientX-q.clientX,v.clientY-q.clientY);
+  tx+=dx/2;ty+=dy/2;zoomAt(d(e)/(d(o)||1),(e.clientX+q.clientX)/2,(e.clientY+q.clientY)/2)}
+ P.set(e.pointerId,e)};
+B.onpointerup=e=>{if(P.size===1&&moved<10&&B.firstChild)B.firstChild.tap(e);P.delete(e.pointerId)};
+B.onpointercancel=e=>P.delete(e.pointerId);
+B.onwheel=e=>{e.preventDefault();zoomAt(e.deltaY<0?1.15:.87,e.clientX,e.clientY)};
+const blocker=k=>ray(arrows[k].p[0],arrows[k].d).findIndex(c=>owner[c]>=0&&owner[c]!==k);
+function tap(k){
+ if(busy)return;
+ const a=arrows[k],gap=blocker(k),id=gen;
+ const end=gap<0?(a.p.length+Math.max(W,H))*C:gap*C+6;
+ const time=gap<0?450:180,t0=performance.now();
+ busy=true;combo=gap<0?combo+1:0;beep(gap<0?440+Math.min(combo,20)*35:140);
+ try{navigator.vibrate&&navigator.vibrate(gap<0?15:120)}catch(e){}
+ if(combo>2)$('lv').textContent='Combo x'+combo;else $('lv').textContent='Level '+L;
+ if(gap>=0)color(a,'var(--red)');
+ (function step(now){
+  if(id!==gen)return;
+  const f=Math.max(0,Math.min((now-t0)/time,1));
+  paint(a,gap<0?end*f*f:end*Math.sin(f*Math.PI));
+  if(f<1)return requestAnimationFrame(step);
+  busy=false;
+  if(gap<0){
+   a.p.forEach(c=>owner[c]=-1);a.done=true;a.line.remove();a.tip.remove();
+   if(arrows.every(a=>a.done))win();
+  }else{miss++;if(hearts)hearts--;else if(S.hw){S.hw--;save()}hud();
+    if(!hearts&&!S.hw){show('Out of lives','Try again',()=>start(L));$('mw').hidden=false}}
+ })(t0);
+}
+function win(){
+ 
+ free=2;freeLevel=0;
+ if(L===S.open){S.open++;save()}
+ hud();beep(880);confetti();const st=Math.max(1,3-miss-(used?1:0));S.stars[L]=Math.max(st,S.stars[L]||0);save();
+ show(['Level '+L+' cleared','Great job!','Perfect!'][st-1],'Next level',()=>start(L+1));
+ $('ms').innerHTML=[0,1,2].map(i=>`<span class="${i<st?'':'off'}" style="animation-delay:${i*.25}s">★</span>`).join('');
+}
+function confetti(){for(let i=0;i<60;i++){const e=document.body.appendChild(document.createElement('i'));
+ e.style.cssText=`position:fixed;z-index:9;pointer-events:none;width:8px;height:12px;top:-12px;left:${Math.random()*100}%;background:hsl(${i*37},85%,55%)`;
+ e.animate([{transform:'none'},{transform:`translateY(105vh) rotate(${Math.random()*720}deg)`}],900+Math.random()*900).onfinish=()=>e.remove()}}
+function show(t,b,f){$('mw').hidden=true;$('ms').innerHTML='';$('mt').textContent=t;$('mb').textContent=b;$('mb').onclick=f;$('msg').style.display='flex'}
+
+let ac;
+function beep(f){if(!S.sound||adBusy)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();
+ o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.09)}catch(e){}}
+
+function hud(){
+ document.querySelectorAll('.hc').forEach(e=>e.textContent='Hint '+S.wallet);
+ document.querySelectorAll('.hw').forEach(e=>e.textContent='♥ '+S.hw);
+ $('hearts').textContent='♥'.repeat(hearts||0);
+ document.documentElement.classList.toggle('dark',!!S.dark);
+ $('theme').classList.toggle('on',!!S.dark);
+ $('hint').textContent=free?'Hint ('+free+' free)':'Hint ('+S.wallet+')';
+ $('snd').classList.toggle('on',!!S.sound);
+}
+function home(){
+ 
+ gen++;$('game').style.display=$('msg').style.display='none';
+ $('play').textContent='Play level '+S.open;$('play').onclick=()=>start(S.open);
+ $('levels').replaceChildren(...Array.from({length:S.open+11},(_,i)=>{
+  const b=document.createElement('button');b.innerHTML=i+1<=S.open?i+1+'<small>'+'★'.repeat(S.stars[i+1]||0)+'</small>':'🔒';
+  b.disabled=i+1>S.open;b.onclick=()=>start(i+1);return b}));
+ hud();
+}
+function tabs(isHome){$('home').hidden=!isHome;$('set').hidden=isHome;
+ $('nHome').className=isHome?'on':'';$('nSet').className=isHome?'':'on'}
+$('nHome').onclick=()=>tabs(true);$('nSet').onclick=()=>tabs(false);
+$('back').onclick=$('mh').onclick=home;
+$('again').onclick=()=>start(L);
+$('hint').onclick=()=>{
+ if(busy||!(free||S.wallet))return;
+ const k=arrows.findIndex((a,k)=>!a.done&&blocker(k)<0);
+ if(k<0||arrows[k].hinted)return;
+ arrows[k].hinted=true;color(arrows[k],'var(--v)');used++;if(free)free--;else S.wallet--;save();hud();
+};
+// DEMO: put your real rewarded-ad SDK call here and add the hint only in its reward callback
+// DEMO ad: replace with a real rewarded-ad SDK and call done() only in its reward callback
+let adBusy=false;
+function watchAd(b,done){
+ if(adBusy)return;
+ const label=b.textContent;let t=5;adBusy=true;document.body.style.pointerEvents='none';b.textContent='Ready in '+t;
+ const i=setInterval(()=>{if(--t){b.textContent='Ready in '+t;return}
+  clearInterval(i);adBusy=false;document.body.style.pointerEvents='';b.textContent=label;done();save();hud()},1000);
+}
+$('ad').onclick=e=>watchAd(e.target,()=>S.wallet++);
+$('adh').onclick=e=>watchAd(e.target,()=>S.hw++);
+$('mw').onclick=e=>{const id=gen;watchAd(e.target,()=>{S.hw++;if(id===gen)$('msg').style.display='none'})};
+$('share').onclick=$('share2').onclick=async e=>{const d={title:'Arro',text:'I reached level '+L+' in Arro. Can you beat me?',url:location.href},b=e.target;
+ try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);const t=b.textContent;b.textContent='Link copied';setTimeout(()=>b.textContent=t,2000)}}catch(x){}};
+$('snd').onclick=()=>{S.sound=!S.sound;save();hud()};
+$('theme').onclick=()=>{S.dark=!S.dark;save();hud()};
+onresize=size;home();
+</script>
+</body>
+</html>
