@@ -7,12 +7,12 @@
 <meta name="description" content="Play free online puzzle, action and racing games on Arro Game Hub. Try Arro Puzzle right in your browser, no download needed.">
 <meta name="google-site-verification" content="DkgGbtIVmZ6slo7ppQhr65LdFgAm5nxBZHlhPbSnKtg" />
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://arro34.github.io/">
+<link rel="canonical" href="https://github.io">
 <meta property="og:title" content="Arro Game Hub - Free Online Web Games">
 <meta property="og:description" content="Free browser games. No download needed.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://arro34.github.io/">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<meta property="og:url" content="https://github.io">
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
   :root{--bg:#1b1464;--ink:#fff;--sun:#ffd32a;--pink:#ff4d8d;--mint:#2ee6a8;--sky:#38c6ff}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -30,12 +30,12 @@
   .game-card:nth-child(4n+4){--c:var(--pink)}
   .game-card:hover{transform:translateY(-5px)}
   .game-card:active{transform:translateY(3px)}
-  .game-thumb{aspect-ratio:1;border-radius:16px;overflow:hidden;background:#2d2386}
+  .game-thumb{aspect-ratio:1;border-radius:16px;overflow:hidden;background:#2d2386;display:flex;align-items:center;justify-content:center}
   .game-thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .game-title{text-align:center;font-size:18px;font-weight:800;padding:8px 4px 6px}
   .play{display:block;text-align:center;background:#1b1464;color:#fff;border-radius:99px;font-weight:700;padding:5px;margin-top:auto}
   [hidden]{display:none!important}
-  #empty{text-align:center;padding:20px;font-size:18px}
+  #empty,#status{text-align:center;padding:20px;font-size:18px}
   footer{text-align:center;padding:24px;opacity:.75}
   :focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
@@ -54,42 +54,84 @@
   <button data-cat="racing">Racing</button>
 </nav>
 
-<main class="game-grid">
-
-  <!-- Game 1 -->
-  <a href="arro/" class="game-card" data-cat="puzzle">
-    <div class="game-thumb"><img src="image_search_1798036638340.png" alt="Arro Puzzle"></div>
-    <div class="game-title">Arro Puzzle</div>
-    <span class="play">▶ Play</span>
-  </a> 
-  
-  <!-- Game 2 -->
-  <a href="arro/" class="game-card" data-cat="jigzy">
-    <div class="game-thumb"><img src="image_search_1798037222420.png" alt="jigzy"></div>
-    <div class="game-title">jigzy</div>
-    <span class="play">▶ Play</span>
-  </a>
-
-  <!-- Game : set data-cat to puzzle, action or racing -->
-  <a href="game/" class="game-card" data-cat="action">
-    <div class="game-thumb"><img src="image_search_1798037222420.png" alt=" Game "></div>
-    <div class="game-title"> Game </div>
-    <span class="play">▶ Play</span>
-  </a>
-
-</main>
+<p id="status">Loading games...</p>
+<main class="game-grid" id="grid"></main>
 
 <p id="empty" hidden>No games found. Try another name or category.</p>
 <footer>© 2026 Arro Game Hub</footer>
 
 <script>
-  const cards = document.querySelectorAll('.game-card');
+  const USER = 'arro34';
+  const REPO = 'arro34.github.io';
+  
+  const CUSTOM_GAMES = {
+    'arro': { title: 'Arro Puzzle', cat: 'puzzle', img: 'image_search_1798036638340.png' },
+    'game2': { title: 'Jigzy Puzzle', cat: 'puzzle', img: 'image_search_1798037222420.png' }
+  };
+
+  const grid = document.getElementById('grid');
+  const statusEl = document.getElementById('status');
   const search = document.getElementById('search');
   const buttons = document.querySelectorAll('.filters button');
   let cat = 'all';
 
+  function formatName(folder) {
+    return folder.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  async function loadGames() {
+    try {
+      const res = await fetch(`https://github.com{USER}/${REPO}/contents/`);
+      if (!res.ok) throw new Error('Repo fetch failed');
+      const items = await res.json();
+      
+      const folders = items.filter(item => item.type === 'dir' && !item.name.startsWith('.'));
+
+      if (folders.length === 0) {
+        statusEl.textContent = 'No games uploaded yet.';
+        return;
+      }
+
+      for (const folder of folders) {
+        const name = folder.name;
+        let title = CUSTOM_GAMES[name]?.title || formatName(name);
+        let category = CUSTOM_GAMES[name]?.cat || 'puzzle';
+        let imgSrc = CUSTOM_GAMES[name]?.img || `${name}/thumb.png`;
+
+        try {
+          const infoRes = await fetch(`${name}/info.json`);
+          if (infoRes.ok) {
+            const info = await infoRes.json();
+            if (info.title) title = info.title;
+            if (info.cat) category = info.cat.toLowerCase();
+            if (info.img) imgSrc = `${name}/${info.img}`;
+          }
+        } catch (e) {}
+
+        const card = document.createElement('a');
+        card.href = `${name}/`;
+        card.className = 'game-card';
+        card.dataset.cat = category;
+        card.innerHTML = `
+          <div class="game-thumb">
+            <img src="${imgSrc}" alt="${title}" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%232d2386%22/><text x=%2250%22 y=%2258%22 font-size=%2242%22 text-anchor=%22middle%22>🎮</text></svg>'">
+          </div>
+          <div class="game-title">${title}</div>
+          <span class="play">▶ Play</span>
+        `;
+        grid.appendChild(card);
+      }
+
+      statusEl.hidden = true;
+      filter();
+    } catch (err) {
+      statusEl.textContent = 'Could not load games right now. Please refresh.';
+    }
+  }
+
   function filter() {
     const q = search.value.trim().toLowerCase();
+    const cards = document.querySelectorAll('.game-card');
     let shown = 0;
     cards.forEach(card => {
       const name = card.querySelector('.game-title').textContent.toLowerCase();
@@ -107,6 +149,8 @@
     cat = btn.dataset.cat;
     filter();
   }));
+
+  loadGames();
 </script>
 </body>
 </html>
