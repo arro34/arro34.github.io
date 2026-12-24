@@ -63,6 +63,12 @@ h4{padding:18px 20px 8px;font-size:12px;letter-spacing:1px;opacity:.55}
 #ms span{animation:pop .5s backwards}#ms .off{color:var(--soft)}
 @keyframes pop{from{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.3)}}
 #levels button small{display:block;font-size:11px;color:#f5b301}
+.list{margin:16px;border-radius:16px;background:var(--soft);overflow:hidden}
+.item{display:flex;justify-content:space-between;align-items:center;min-height:60px;padding:0 18px;font-size:17px;font-weight:600;cursor:pointer;list-style:none}
+.item::-webkit-details-marker{display:none}
+.list>*+*{border-top:2px solid var(--bg)}
+details p{padding:0 18px 16px;font-size:14px;line-height:1.5;opacity:.7}
+details[open] summary span+span{transform:rotate(90deg)}
 </style>
 </head>
 <body>
@@ -70,18 +76,15 @@ h4{padding:18px 20px 8px;font-size:12px;letter-spacing:1px;opacity:.55}
 <main id="home" class="page"><button id="play" class="v"></button><div id="levels"></div>
 <footer style="padding:24px 20px;font-size:13px;line-height:1.6;opacity:.6"><h2 style="font-size:15px;margin-bottom:6px">How to Play Arro</h2><p>Arro is a free online arrow puzzle game. Tap an arrow to slide it off the board. It can only escape if the path in front of its head is clear, so find the right order. Each level gives you 2 hearts and 2 free hints. Finish without mistakes or hints to earn 3 stars. Pinch to zoom, train your logic and challenge a friend. No download needed.</p></footer></main>
 <main id="set" class="page" hidden>
- <h4>WALLET</h4>
- <div class="card">
-  <div class="row"><i class="ic">♥</i><p><b>Hearts</b><small>Free refills you collect. Each level also gives 2.</small></p><button class="chip red hw"></button></div>
-  <div class="row"><i class="ic">✦</i><p><b>Hints</b><small>Free refills you collect. Each level also gives 2.</small></p><button class="chip v hc"></button></div>
+ <div class="list">
+  <div class="item"><span>Sound</span><button id="snd" class="sw" aria-label="Sound"></button></div>
+  <div class="item"><span>Vibration</span><button id="vib" class="sw" aria-label="Vibration"></button></div>
+  <div class="item"><span>Dark mode</span><button id="theme" class="sw" aria-label="Dark mode"></button></div>
  </div>
- <h4>PREFERENCES</h4>
- <div class="card">
-  <div class="row"><i class="ic">🌙</i><p><b>Dark mode</b><small>Easier on the eyes at night</small></p><button id="theme" class="sw" aria-label="Dark mode"></button></div>
-  <div class="row"><i class="ic">🔊</i><p><b>Sound</b><small>Game effects</small></p><button id="snd" class="sw" aria-label="Sound"></button></div>
+ <div class="list">
+  <details><summary class="item"><span>How to play</span><span>›</span></summary><p>Tap an arrow to slide it out. The path ahead must be clear. No mistakes and no hints earns 3 stars.</p></details>
+  <div class="item" id="share3" role="button" tabindex="0"><span>Challenge a friend</span><span>›</span></div>
  </div>
- <h4>HOW TO PLAY</h4>
- <div class="card"><div class="row"><p><small>Tap an arrow to slide it out. Its path ahead must be clear. Finish with no mistakes and no hints to get 3 stars.</small></p></div></div>
 </main>
 <nav><button id="nHome" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button id="nSet"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button></nav>
 
@@ -220,7 +223,7 @@ function tap(k){
  const end=gap<0?(a.p.length+Math.max(W,H))*C:gap*C+6;
  const time=gap<0?450:180,t0=performance.now();
  busy=true;combo=gap<0?combo+1:0;beep(gap<0?440+Math.min(combo,20)*35:140);
- try{navigator.vibrate&&navigator.vibrate(gap<0?15:120)}catch(e){}
+ try{S.vib!==false&&navigator.vibrate&&navigator.vibrate(gap<0?15:120)}catch(e){}
  if(combo>2)$('lv').textContent='Combo x'+combo;else $('lv').textContent='Level '+L;
  if(gap>=0)color(a,'var(--red)');
  (function step(now){
@@ -261,6 +264,7 @@ function hud(){
  $('theme').classList.toggle('on',!!S.dark);
  $('hint').textContent=free?'Hint ('+free+' free)':'Hint ('+S.wallet+')';
  $('snd').classList.toggle('on',!!S.sound);
+ $('vib').classList.toggle('on',S.vib!==false);
 }
 function home(){
  
@@ -271,7 +275,7 @@ function home(){
   b.disabled=i+1>S.open;b.onclick=()=>start(i+1);return b}));
  hud();
 }
-function tabs(isHome){$('home').hidden=!isHome;$('set').hidden=isHome;
+function tabs(isHome){$('title').textContent=isHome?'Arro':'Settings';$('home').hidden=!isHome;$('set').hidden=isHome;
  $('nHome').className=isHome?'on':'';$('nSet').className=isHome?'':'on'}
 $('nHome').onclick=()=>tabs(true);$('nSet').onclick=()=>tabs(false);
 $('back').onclick=$('mh').onclick=home;
@@ -296,6 +300,8 @@ $('adh').onclick=e=>watchAd(e.target,()=>S.hw++);
 $('mw').onclick=e=>{const id=gen;watchAd(e.target,()=>{S.hw++;if(id===gen)$('msg').style.display='none'})};
 $('share').onclick=$('share2').onclick=async e=>{const d={title:'Arro',text:'I reached level '+L+' in Arro. Can you beat me?',url:location.href},b=e.target;
  try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);const t=b.textContent;b.textContent='Link copied';setTimeout(()=>b.textContent=t,2000)}}catch(x){}};
+$('vib').onclick=()=>{S.vib=S.vib===false;save();hud()};
+$('share3').onclick=()=>$('share2').click();
 $('snd').onclick=()=>{S.sound=!S.sound;save();hud()};
 $('theme').onclick=()=>{S.dark=!S.dark;save();hud()};
 onresize=size;home();
