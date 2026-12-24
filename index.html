@@ -35,7 +35,7 @@
   .game-title{text-align:center;font-size:18px;font-weight:800;padding:8px 4px 6px}
   .play{display:block;text-align:center;background:#1b1464;color:#fff;border-radius:99px;font-weight:700;padding:5px;margin-top:auto}
   [hidden]{display:none!important}
-  #empty,#status{text-align:center;padding:20px;font-size:18px}
+  #empty{text-align:center;padding:20px;font-size:18px}
   footer{text-align:center;padding:24px;opacity:.75}
   :focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
@@ -54,8 +54,18 @@
   <button data-cat="racing">Racing</button>
 </nav>
 
-<p id="status">Loading games...</p>
-<main class="game-grid" id="grid"></main>
+<main class="game-grid" id="grid">
+
+  <!-- Game 1: Arro Puzzle (यहाँ अपनी PNG फ़ाइल का नाम बदल सकते हैं) -->
+  <a href="arro/" class="game-card" data-cat="puzzle">
+    <div class="game-thumb">
+      <img src="image_search_1798036638340.png" alt="Arro Puzzle">
+    </div>
+    <div class="game-title">Arro Puzzle</div>
+    <span class="play">▶ Play</span>
+  </a>
+
+</main>
 
 <p id="empty" hidden>No games found. Try another name or category.</p>
 <footer>© 2026 Arro Game Hub</footer>
@@ -63,14 +73,15 @@
 <script>
   const USER = 'arro34';
   const REPO = 'arro34.github.io';
-  
+
+  // जो गेम्स ऊपर पहले से लगे हैं, उन्हें दोबारा लोड होने से रोकना
+  const FIXED_FOLDERS = ['arro'];
+
   const CUSTOM_GAMES = {
-    'arro': { title: 'Arro Puzzle', cat: 'puzzle', img: 'image_search_1798036638340.png' },
     'game2': { title: 'Jigzy Puzzle', cat: 'puzzle', img: 'image_search_1798037222420.png' }
   };
 
   const grid = document.getElementById('grid');
-  const statusEl = document.getElementById('status');
   const search = document.getElementById('search');
   const buttons = document.querySelectorAll('.filters button');
   let cat = 'all';
@@ -82,15 +93,14 @@
   async function loadGames() {
     try {
       const res = await fetch(`https://github.com{USER}/${REPO}/contents/`);
-      if (!res.ok) throw new Error('Repo fetch failed');
+      if (!res.ok) return;
       const items = await res.json();
-      
-      const folders = items.filter(item => item.type === 'dir' && !item.name.startsWith('.'));
 
-      if (folders.length === 0) {
-        statusEl.textContent = 'No games uploaded yet.';
-        return;
-      }
+      const folders = items.filter(item =>
+        item.type === 'dir' &&
+        !item.name.startsWith('.') &&
+        !FIXED_FOLDERS.includes(item.name)
+      );
 
       for (const folder of folders) {
         const name = folder.name;
@@ -121,12 +131,8 @@
         `;
         grid.appendChild(card);
       }
-
-      statusEl.hidden = true;
       filter();
-    } catch (err) {
-      statusEl.textContent = 'Could not load games right now. Please refresh.';
-    }
+    } catch (err) {}
   }
 
   function filter() {
