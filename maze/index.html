@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Maze Quest</title>
+<title>Maze Escape - Free Online Maze Puzzle Game | Arro Game Hub</title>
+<meta name="description" content="Play Maze Escape free in your browser. Drag your finger to solve unlimited maze puzzle levels, use hints and continue where you left off. No download needed.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://arro34.github.io/maze/">
+<meta property="og:title" content="Maze Escape - Free Online Maze Puzzle Game">
+<meta property="og:description" content="Unlimited maze levels. Play free in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arro34.github.io/maze/">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{touch-action:none;font-family:system-ui,'Noto Sans Devanagari',sans-serif;background:var(--bg,#123c36);color:#fff8e7;min-height:100vh;display:flex;justify-content:center;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);user-select:none}
@@ -15,22 +22,30 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 18p
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9861a}
 button:focus-visible{outline:3px solid #fff}
 .alt{background:#ff7a50;box-shadow:0 4px 0 #b34725}
-.row button{flex:1}
+.row{justify-content:center}
+button.small{font-size:.85rem;padding:7px 12px;border-radius:8px}
 #modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:20px}
 .box{background:#fff8e7;color:#1d241f;border-radius:16px;padding:24px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:14px}
+#menu{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;gap:14px;padding:24px 16px;overflow-y:auto;touch-action:pan-y;background:var(--bg,#123c36)}
+#list{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%;max-width:420px}
+#list button{padding:12px 0}
+#list button:disabled{opacity:.35}
 #big{font-size:3.5rem;font-weight:800}
 </style>
 </head>
 <body>
 <main>
-  <header><h1>Maze Quest</h1><div id="info"></div></header>
-  <div class="row">
-    <button class="alt" id="restart">↻ Restart</button>
-    <button id="hint">💡 Hint (watch ad)</button>
-  </div>
+  <header><h1>Maze Escape</h1><button id="wallet" class="small" aria-label="Hint wallet, watch an ad to add a hint"></button></header>
+  <div id="info" style="text-align:center"></div>
   <canvas id="c" aria-label="Maze board. Drag your finger to move"></canvas>
   <p style="text-align:center">Drag your finger anywhere to move</p>
+  <div class="row">
+    <button class="alt small" id="restart">↻ Restart</button>
+    <button class="small" id="levels">☰ Levels</button>
+    <button class="small" id="hint">💡 Use hint</button>
+  </div>
 </main>
+<div id="menu"><h2>Select level</h2><div id="list"></div><button class="alt small" id="back">Back</button></div>
 <div id="modal"><div class="box">
   <h2 id="title"></h2><div id="big"></div><p id="text"></p>
   <button id="ok"></button><button class="alt" id="cancel">Close</button>
@@ -39,11 +54,13 @@ button:focus-visible{outline:3px solid #fff}
 const $=id=>document.getElementById(id);
 const cv=$('c'),g=cv.getContext('2d');
 const D=[[0,-1],[1,0],[0,1],[-1,0]];
-let level=1,n,cells,p,goal,trail,hint=[],moves=0,secs=0,busy=false,adTimer,action;
+let level=1,n,cells,p,goal,trail,hint=[],moves=0,secs=0,busy=false,adTimer,action,vis,anim=0;
 
 // A new maze every level; color and style change too
 const THEMES=["#123c36","#1f3a68","#4a2559","#6b2e1f","#14505c","#3d4a1c"];
+function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
 function build(){
+  const rnd=seeded(level*7919);
   const color=THEMES[(level-1)%THEMES.length];
   document.body.style.setProperty("--bg",color);
   const branch=[0,.25,.55][(level-1)%3]; // 0 = long paths, higher = more branches
@@ -51,10 +68,10 @@ function build(){
   cells=Array.from({length:n*n},(_,i)=>({x:i%n,y:i/n|0,w:[1,1,1,1],v:0}));
   const st=[cells[n-1]];st[0].v=1;
   while(st.length){
-    const k=Math.random()<branch?Math.random()*st.length|0:st.length-1,c=st[k];
+    const k=rnd()<branch?rnd()*st.length|0:st.length-1,c=st[k];
     const nb=D.map((d,i)=>[at(c.x+d[0],c.y+d[1]),i]).filter(a=>a[0]&&!a[0].v);
     if(!nb.length){st.splice(k,1);continue}
-    const [m,i]=nb[Math.random()*nb.length|0];
+    const [m,i]=nb[rnd()*nb.length|0];
     c.w[i]=0;m.w[(i+2)%4]=0;m.v=1;st.push(m);
   }
   goal=cells[n*(n-1)];          // exit gate: bottom-left
@@ -62,11 +79,12 @@ function build(){
   reset();
 }
 function at(x,y){return x>=0&&y>=0&&x<n&&y<n?cells[y*n+x]:null}
-function reset(){p=cells[n-1];trail=[p];hint=[];moves=0;secs=0;draw()}
+function reset(){p=cells[n-1];vis={x:p.x,y:p.y};trail=[p];hint=[];moves=0;secs=0;draw()}
 
 function draw(){
   const size=cv.clientWidth,r=devicePixelRatio||1;
-  cv.width=cv.height=size*r;g.setTransform(r,0,0,r,0,0);
+  if(cv.width!==Math.round(size*r))cv.width=cv.height=Math.round(size*r);
+  g.clearRect(0,0,cv.width,cv.height);g.setTransform(r,0,0,r,0,0);
   const pad=10,s=(size-pad*2)/n,mid=c=>[pad+(c.x+.5)*s,pad+(c.y+.5)*s];
   const path=(list,color,w)=>{if(list.length<2)return;g.beginPath();list.forEach(c=>g.lineTo(...mid(c)));g.strokeStyle=color;g.lineWidth=w;g.stroke()};
   g.lineCap=g.lineJoin='round';
@@ -80,8 +98,15 @@ function draw(){
   g.stroke();
   g.textAlign='center';g.textBaseline='middle';g.font=`${s*.75}px sans-serif`;
   g.fillStyle='#000';g.fillText('🏁',...mid(goal));
-  g.beginPath();g.arc(...mid(p),s*.32,0,7);g.fillStyle='#ff5a2c';g.fill();
+  g.beginPath();g.arc(...mid(vis),s*.32,0,7);g.fillStyle='#ff5a2c';g.fill();
   info();
+}
+// Saved hints stay across levels and after closing the page
+let wallet=0;
+try{wallet=+localStorage.getItem('mazeHints')||0}catch(e){}
+function setWallet(v){
+  wallet=v;$('wallet').textContent=`💡 ${wallet}  ＋`;
+  try{localStorage.setItem('mazeHints',v)}catch(e){}
 }
 function info(){$('info').textContent=`Level ${level} | ${secs}s | ${moves} moves`}
 
@@ -95,9 +120,19 @@ function step(d){
   return true;
 }
 function move(d){
-  if(busy||!step(d))return;
+  if(busy||!step(d))return false;
+  if(!anim)anim=requestAnimationFrame(glide);
+  if(p===goal)show('Level complete! 🎉','',`You escaped in ${secs}s with ${moves} moves.`,'Next level',()=>{level++;save();hide();build()},false);
+  if(p===goal){best=Math.max(best,level+1);save()}
+  return true;
+}
+// The dot slides smoothly toward its cell
+function glide(){
+  vis.x+=(p.x-vis.x)*.4;vis.y+=(p.y-vis.y)*.4;
+  const done=Math.abs(p.x-vis.x)+Math.abs(p.y-vis.y)<.02;
+  if(done){vis.x=p.x;vis.y=p.y}
   draw();
-  if(p===goal)show('Level complete! 🎉','',`You escaped in ${secs}s with ${moves} moves.`,'Next level',()=>{level++;hide();build()},false);
+  anim=done?0:requestAnimationFrame(glide);
 }
 
 // Hint: next 12 cells toward the exit
@@ -122,37 +157,73 @@ function hide(){busy=false;clearInterval(adTimer);$('modal').style.display='none
 // give the hint only in its "ad completed" callback.
 function playAd(){
   let t=0;
-  show('Ad playing','0','Your hint unlocks at 5.','',null);
+  show('Ad playing','0','You get 1 hint at 5.','',null);
   adTimer=setInterval(()=>{
     $('big').textContent=++t;
     if(t===5){clearInterval(adTimer);
-      show('Hint ready 💡','✓','Follow the green line.','Show hint',()=>{hint=solve();hide();draw()},false);
+      setWallet(wallet+1);
+      show('+1 hint added 💡','✓','Saved in your hint wallet.','OK',()=>hide(),false);
     }
   },1000);
 }
 
 $('ok').onclick=()=>action&&action();
 $('cancel').onclick=hide;
-$('hint').onclick=()=>show('Need a hint?','💡','Watch a short ad to get one.','▶ Watch ad',playAd);
+const offerAd=()=>show('Get a hint','💡','Watch a short ad to add 1 hint.','▶ Watch ad',playAd);
+$('wallet').onclick=()=>{if(!busy)offerAd()};
+$('hint').onclick=()=>{
+  if(busy||(hint.length>1&&hint[0]===p))return; // already showing: no charge
+  if(!wallet)return offerAd();
+  setWallet(wallet-1);hint=solve();draw();
+};
+setWallet(wallet);
 $('restart').onclick=()=>{if(!busy)reset()};
 addEventListener('keydown',e=>{
   const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
   if(d!==undefined){e.preventDefault();move(d)}
 });
-// Finger control: drag anywhere, the dot follows your direction
+// Finger control: the dot follows your finger and turns corners easily
 let last;
 addEventListener('pointerdown',e=>{if(!e.target.closest('button'))last=[e.clientX,e.clientY]});
 addEventListener('pointermove',e=>{
   if(!last||busy)return;
-  const x=e.clientX-last[0],y=e.clientY-last[1];
-  if(Math.max(Math.abs(x),Math.abs(y))<Math.max(14,cv.clientWidth/n*.8))return;
-  move(Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0));
-  last=[e.clientX,e.clientY];
+  const now=[e.clientX,e.clientY];
+  const size=Math.max(8,(cv.clientWidth-20)/n*.65);
+  for(let i=0;i<60&&!busy;i++){
+    const diff=[now[0]-last[0],now[1]-last[1]];
+    const main=Math.abs(diff[0])>Math.abs(diff[1])?0:1;
+    if(Math.abs(diff[main])<size)break;
+    const go=a=>move(a===0?(diff[0]>0?1:3):(diff[1]>0?2:0));
+    let used=main;
+    if(!go(main)){
+      used=1-main;
+      if(Math.abs(diff[used])<size*.4||!go(used)){last[main]=now[main];break}
+    }
+    last[used]+=Math.sign(diff[used])*Math.min(size,Math.abs(diff[used]));
+  }
 });
 addEventListener('pointerup',()=>last=null);
 addEventListener('pointercancel',()=>last=null);
 setInterval(()=>{if(!busy&&moves){secs++;info()}},1000);
 addEventListener('resize',draw);
+// Progress is saved in this browser
+let best=1;
+function save(){try{localStorage.setItem('mazeLevel',level);localStorage.setItem('mazeBest',best)}catch(e){}}
+try{level=+localStorage.getItem('mazeLevel')||1;best=Math.max(level,+localStorage.getItem('mazeBest')||1)}catch(e){}
+function closeMenu(){$('menu').style.display='none';busy=false;draw()}
+$('levels').onclick=()=>{
+  if(busy)return;
+  busy=true;$('list').textContent='';
+  // All reached levels, plus a few locked ones; no upper limit
+  for(let i=1;i<=best+10;i++){
+    const b=document.createElement('button');
+    b.textContent=i;b.disabled=i>best;if(i===level)b.className='alt';
+    b.onclick=()=>{level=i;save();closeMenu();build()};
+    $('list').append(b);
+  }
+  $('menu').style.display='flex';
+};
+$('back').onclick=closeMenu;
 build();
 </script>
 </body>
