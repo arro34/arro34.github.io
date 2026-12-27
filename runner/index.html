@@ -1,1 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mountain Trail Run - 3D Obstacle Game</title>
+<meta name="claude:search" content="A 3D runner game played in the browser. Hold the screen to run, slide to steer, and dodge moving obstacles across many levels.">
+<meta name="description" content="Mountain Trail Run is a free 3D runner game you can play in your browser. Dodge rolling rocks, spinning bars and spikes to finish each level.">
+<style>
+html.playing,html.playing body{height:100%;overflow:hidden;touch-action:none}
+html,body{margin:0;overscroll-behavior:none;background:#12343b;font-family:'Noto Sans Devanagari',system-ui,sans-serif;color:#fff}
+#game{position:relative;height:100vh;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+#game canvas{touch-action:none}
+html.away #game canvas{touch-action:pan-y}
+canvas{display:block}
+#top{position:absolute;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));text-shadow:0 2px 4px #0008;font-weight:800;pointer-events:none}
+#bar{height:12px;background:#0006;border-radius:9px;margin-top:6px;overflow:hidden}
+#fill{height:100%;width:0;background:#ffc94a}
+#panel{touch-action:pan-y;overflow-y:auto;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:24px 24px 72px;box-sizing:border-box;background:#0b2228b3}
+h1{font-size:2.2rem;margin:0 0 8px}
+p{max-width:30ch;line-height:1.6}
+button{font-family:inherit;font-weight:800;font-size:1.2rem;border:0;border-radius:14px;padding:14px 36px;background:#ffc94a;color:#2b1a00;box-shadow:0 5px 0 #a86f00}
+#lvbtn{position:absolute;z-index:3;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px 14px;font-size:.9rem;box-shadow:none}
+#levels{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(60px + env(safe-area-inset-bottom));max-height:45%;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px;border-radius:14px;background:#0b2228f2}
+#levels[hidden]{display:none}
+#levels button{padding:10px 0;font-size:.95rem;box-shadow:none;border-radius:10px}
+#levels button:disabled{background:#4b6066;color:#cdd}
+#levels button.now{outline:3px solid #fff;outline-offset:-3px}
+#wbtn{position:absolute;z-index:4;right:12px;top:calc(56px + env(safe-area-inset-top));padding:6px 12px;font-size:.9rem;box-shadow:none}
+#wallet{position:absolute;z-index:4;right:12px;top:calc(98px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:#0b2228f2}
+#wallet[hidden],#cont[hidden]{display:none}
+#wallet button{font-size:.95rem;padding:10px 18px;box-shadow:none}
+button:disabled{opacity:.6}
+#cont{margin-top:16px;background:#7be08a}
+#get{position:absolute;z-index:4;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));min-width:96px;padding:8px 14px;font-size:.9rem;box-shadow:none}
+</style>
+</head>
+<body>
+<div id="game">
+<div id="top"><span id="lv">Level 1</span><div id="bar"><div id="fill"></div></div><small id="dbg">v15</small></div>
+<div id="levels" hidden></div>
+<button id="lvbtn">Level</button>
+<button id="wbtn">👛 0</button>
+<button id="get">+ Hint</button>
+<div id="wallet" hidden><button id="use">Use hint</button></div>
+<div id="panel"><h2 id="h" style="font-size:2rem;margin:0 0 8px">Mountain Trail Run</h2><p id="msg">Hold the screen to run. Slide your finger left or right to steer. Let go to stop.</p><button id="btn">Play</button><button id="cont" hidden>Continue (use 1 hint)</button>
+</div>
+</div>
+<section style="max-width: 600px; max-width: 600px; margin: 20px auto; padding: 15px; font-family: sans-serif; color: #333; background: #fff; line-height: 1.6;">
+  <h1>Mountain Trail Run - 3D Obstacle Game</h1>
+  <p>
+    <strong>Mountain Trail Run</strong> is a fast-paced 3D runner game you can play free in your browser. Sprint along the high wooden bridge, dodge rolling rocks, spinning bars, and spikes to complete every level.
+  </p>
+</section>
+<script>onerror=m=>{const e=document.getElementById('msg');e.textContent='Error: '+m;document.getElementById('panel').style.display='flex'}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+if(!window.THREE){$('msg').textContent='The game did not load. Turn on the internet and reopen the page.';$('btn').hidden=true;}
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;$('game').prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf6b978);scene.fog=new THREE.Fog(0xf6b978,30,90);
+const cam=new THREE.PerspectiveCamera(65,1,.1,200);
+function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+scene.add(new THREE.HemisphereLight(0xfff1d6,0x1d5b4f,.75));
+const sun=new THREE.DirectionalLight(0xffdfae,.85);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-12,right:12,top:20,bottom:-20});scene.add(sun,sun.target);
+
+const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function add(parent,geo,m,x=0,y=0,z=0){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cyl=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,16),ball=r=>new THREE.SphereGeometry(r,16,12);
+const wood=[mat(0x9a5b2e),mat(0xb06d38),mat(0x84491f)],dark=mat(0x4a2a14),iron=mat(0x46525a,.35,.8),gold=mat(0xffc94a,.3,.6),
+leaf=[mat(0x2f7d4a),mat(0x4a9a4f)],blue=mat(0x2f8fd8,.4,.3),white=mat(0xf4f7f8,.4),glow=new THREE.MeshBasicMaterial({color:0x6ffff0});
+
+const water=add(scene,new THREE.PlaneGeometry(400,900),mat(0x1f8a86,.3,.3),0,-13,-250);water.rotation.x=-Math.PI/2;
+
+// runner
+const hero=new THREE.Group();scene.add(hero);
+const skin=mat(0xd99a6c),shirt=mat(0x2f6fd0),jeans=mat(0x263754),hair=mat(0x1d120c),shoe=mat(0xeeeeee);
+add(hero,cyl(.34,.25,.75),shirt,0,1.45,0).scale.z=.65;
+add(hero,ball(.34),shirt,0,1.8,0).scale.set(1,.55,.65);
+add(hero,cyl(.26,.27,.25),jeans,0,1.03,0).scale.z=.7;
+add(hero,cyl(.09,.1,.18),skin,0,2.03,0);
+add(hero,ball(.24),skin,0,2.3,0).scale.y=1.12;
+add(hero,ball(.26),hair,0,2.38,.04).scale.set(1,.9,1);
+for(const sx of[-.24,.24])add(hero,ball(.055),skin,sx,2.28,0);
+function limb(x,y,r1,up,low,endGeo,endMat,ez){
+  const g=new THREE.Group(),k=new THREE.Group();g.position.set(x,y,0);hero.add(g);
+  add(g,cyl(r1,r1*.8,.5),up,0,-.25,0);add(g,ball(r1),up);
+  k.position.y=-.5;g.add(k);
+  add(k,ball(r1*.8),low);add(k,cyl(r1*.8,r1*.55,.48),low,0,-.24,0);
+  add(k,endGeo,endMat,0,-.5,ez);g.userData.k=k;return g;
+}
+const limbs=[
+  limb(-.16,1.05,.15,jeans,jeans,box(.22,.14,.4),shoe,-.08),
+  limb(.16,1.05,.15,jeans,jeans,box(.22,.14,.4),shoe,-.08),
+  limb(-.43,1.75,.11,shirt,skin,ball(.09),skin,0),
+  limb(.43,1.75,.11,shirt,skin,ball(.09),skin,0)];
+
+let world,obs=[],len,level=1,best=1,timer,state='menu',z=0,x=0,tx=0,run=false,t=0,step=0;
+try{level=+localStorage.getItem('jhoolaLevel')||1}catch(e){}
+best=level;
+function strip(){
+  const el=$('levels');el.innerHTML='';
+  for(let i=1;i<=best+10;i++){
+    const b=document.createElement('button');b.disabled=i>best;b.textContent=i>best?'🔒'+i:i;
+    if(i===level)b.className='now';
+    b.onclick=()=>{el.hidden=true;clearTimeout(timer);level=i;run=false;state='menu';build();show('Level '+i,'Press Play when you are ready.','Play')};
+    el.appendChild(b);
+  }
+  $('lvbtn').textContent='Level '+level+' ▲';
+}
+
+// name, sky, ground, road A, road B, scenery, scenery tip, hill height, bend
+const THEMES=[
+ ['Jungle Bridge',0xf6b978,0x1f8a86,0x9a5b2e,0xb06d38,0x4a2a14,0x2f7d4a,.8,2],
+ ['Mountain Trail',0x9fc7e8,0x56704a,0x8b8178,0x776e66,0x5f5a57,0xf2f5f7,5,5],
+ ['Snow Pass',0xd5e6f2,0xb9d3e6,0xeef4f8,0xb7cbdc,0x4a3526,0x2e5d55,3,4],
+ ['Desert Road',0xf4cf8f,0xc99a55,0xd9b06a,0xc29654,0x3f7a45,0x55955a,2,6],
+ ['Lava Cliffs',0x3a1410,0xe2521b,0x3b3438,0x4d4449,0x211c1f,0xff8a2a,3.5,3],
+ ['Night Crystals',0x111a3d,0x1b2a55,0x3d4a78,0x4a5990,0x232b4d,0x63e6ff,2.5,5]];
+let theme,cx,cy;
+function rng(a){return()=>{a=(a+0x6D2B79F5)|0;let q=Math.imul(a^a>>>15,1|a);q^=q+Math.imul(q^q>>>7,61|q);return((q^q>>>14)>>>0)/4294967296}}
+const cone=(r,h,n=8)=>new THREE.ConeGeometry(r,h,n),red=mat(0xd8432f);
+
+// every obstacle: move(phase) animates it, hit(x, distance from it) tests the runner
+const MAKE={
+ hammer(g){
+  for(const s of[-5.2,5.2])add(g,box(.5,16,.5),wood[2],s,1.5,0);
+  add(g,box(11,.45,.55),dark,0,9.2,0);
+  const p=new THREE.Group();p.position.y=9;g.add(p);
+  add(p,cyl(.08,.08,7),iron,0,-3.5,0);add(p,cyl(.8,.8,1.7),iron,0,-7.8,0).rotation.z=Math.PI/2;
+  let a=0;return{move:q=>{a=.62*Math.sin(q);p.rotation.z=a},hit:(x,f)=>Math.abs(f)<.9&&Math.abs(x-Math.sin(a)*7.8)<1&&Math.cos(a)*7.8>6.1};
+ },
+ spinner(g){
+  add(g,cyl(.3,.3,1.1),iron,0,.55,0);const p=new THREE.Group();p.position.y=.8;g.add(p);
+  add(p,box(4,.35,.35),red);for(const s of[-2,2])add(p,ball(.28),gold,s,0,0);
+  let a=0;return{move:q=>{a=q*.7;p.rotation.y=a},hit:(x,f)=>{const u=Math.cos(a),v=Math.sin(a),k=Math.max(-2,Math.min(2,x*u+f*v));return Math.hypot(x-k*u,f-k*v)<.45}};
+ },
+ slider(g){
+  const m=add(g,box(2,2.2,.6),red,0,1.1,0);add(m,box(2.1,.25,.7),white);
+  return{move:q=>m.position.x=1.9*Math.sin(q),hit:(x,f)=>Math.abs(f)<.65&&Math.abs(x-m.position.x)<1.3};
+ },
+ spikes(g,R){
+  const side=R()<.5?-1.45:1.45;add(g,box(2.9,.06,1.8),dark,side,.04,0);
+  const p=new THREE.Group();g.add(p);
+  for(let i=-1;i<=1;i++)for(const f of[-.5,.5])add(p,cone(.3,1),iron,side+i*.85,.5,f);
+  let up=false;return{move:q=>{up=Math.sin(q)>0;p.position.y=up?0:-.9},hit:(x,f)=>up&&Math.abs(f)<1&&Math.abs(x-side)<1.55};
+ },
+ crusher(g,R){
+  const side=R()<.5?-1.45:1.45;
+  for(const s of[-3.4,3.4])add(g,box(.4,6,.4),dark,s,3,0);add(g,box(7.2,.4,.5),dark,0,6,0);
+  const m=add(g,box(2.8,1.6,1.6),iron,side,4,0);add(m,box(2.9,.25,1.7),gold,0,-.7,0);
+  let y=4;return{move:q=>{y=.85+3.6*Math.max(0,Math.sin(q));m.position.y=y},hit:(x,f)=>y<2.8&&Math.abs(f)<1&&Math.abs(x-side)<1.6};
+ },
+ boulder(g){
+  const m=add(g,new THREE.IcosahedronGeometry(.9,0),mat(0x6d6259,.95),0,.9,0);
+  return{move:q=>{m.position.x=4.2*Math.sin(q*.8);m.rotation.z=-m.position.x/.9},hit:(x,f)=>Math.abs(f)<.9&&Math.abs(x-m.position.x)<1.1};
+ },
+ crate(g,R){
+  const bx=[-1.8,0,1.8][R()*3|0];add(g,box(2.2,1,.6),wood[2],bx,.5,0);add(g,box(2.3,.18,.7),gold,bx,1.05,0);
+  return{solid:true,move:()=>{},hit:(x,f)=>Math.abs(f)<.7&&Math.abs(x-bx)<1.4};
+ }
+};
+const MIX=[['hammer','crate'],['boulder','spikes'],['spinner','crusher'],['slider','hammer','crate'],['crusher','boulder','spinner'],['spikes','slider','crate']];
+
+function scenery(R,d){
+  const [,,,,,c,tip]=theme,i=(level-1)%6;
+  for(const s of[-1,1]){
+    const g=new THREE.Group();g.position.set(cx(d)+s*(10+R()*10),cy(d)-6,-d);world.add(g);
+    const h=4+R()*6;
+    if(i===0||i===2){add(g,cyl(.3,.5,h),mat(c),0,h/2,0);for(let k=0;k<3;k++)add(g,cone(2.4-k*.5,2.2),mat(k===2&&i===2?0xffffff:tip),0,h+k*1.1,0)}
+    else if(i===1){add(g,cone(5,h*2,6),mat(c),0,h-4,0);add(g,cone(1.5,h*.6,6),mat(tip),0,h*1.7-4,0)}
+    else if(i===3){add(g,cyl(.6,.6,h),mat(c),0,h/2,0);add(g,ball(.6),mat(c),0,h,0);add(g,box(2.4,.6,.6),mat(tip),0,h*.6,0);add(g,cyl(.35,.35,2),mat(tip),1.1,h*.6+1,0)}
+    else if(i===4){add(g,cone(3.5,h*1.6,5),mat(c),0,h/2,0);add(g,ball(.8),new THREE.MeshBasicMaterial({color:tip}),0,h*1.3,0)}
+    else for(let k=0;k<3;k++)add(g,cone(.8,h-k,5),new THREE.MeshBasicMaterial({color:k?0xb88cff:tip}),k*1.3-1,(h-k)/2+1,k-1);
+  }
+}
+
+function build(){
+  if(world)scene.remove(world);world=new THREE.Group();scene.add(world);obs=[];
+  const R=rng(level*7919);theme=THEMES[(level-1)%6];
+  const [name,sky,ground,ra,rb,edge,,hill,bend]=theme;
+  scene.background.set(sky);scene.fog.color.set(sky);water.material.color.set(ground);
+  const f1=.025+R()*.025,f2=.03+R()*.03,d1=R()<.5?-1:1,d2=R()<.5?-1:1;
+  cx=d=>d1*bend*Math.min(1,Math.max(0,d)/50)*Math.sin(d*f1);
+  cy=d=>d2*hill*Math.min(1,Math.max(0,d)/50)*Math.sin(d*f2);
+  len=Math.min(220+level*18,460);
+  const roadA=mat(ra),roadB=mat(rb),plank=box(6,.5,1.3),rail=box(.25,.4,1.4);
+  for(let d=-8,i=0;d<len+8;d+=1.15,i++){
+    const g=new THREE.Group();g.position.set(cx(d),cy(d),-d);g.rotation.order='YXZ';
+    g.rotation.set(Math.atan(cy(d+.5)-cy(d-.5)),-Math.atan(cx(d+.5)-cx(d-.5)),0);world.add(g);
+    add(g,plank,i%2?roadA:roadB,0,-.25,0);
+    for(const s of[-3.1,3.1]){add(g,rail,mat(edge),s,.05,0);if(i%4===0)add(g,cyl(.4,.6,7),mat(edge),s,-4,0)}
+  }
+  for(let d=-4;d<len+40;d+=9)scenery(R,d);
+  let types=MIX[(level-1)%6];
+  if(level>6)types=Object.keys(MAKE).sort(()=>R()-.5).slice(0,4);
+  const speed=Math.min(1+level*.06,1.9);
+  for(let d=22,i=0;d<len-12;i++){
+    const type=types[i<types.length?i:R()*types.length|0];
+    const g=new THREE.Group();g.position.set(cx(d),cy(d),-d);world.add(g);
+    obs.push(Object.assign(MAKE[type](g,R),{d,w:speed*(.85+R()*.3),ph:R()*6.28}));
+    d+=i%5===4?22:11+R()*5;
+  }
+  const end=new THREE.Group();end.position.set(cx(len),cy(len),-len);world.add(end);
+  add(end,box(6,.05,1),gold,0,.03,0);for(const s of[-3,3])add(end,cyl(.2,.2,6),white,s,3,0);add(end,box(6.4,1,.3),red,0,5.6,0);
+  z=x=tx=0;run=false;hero.rotation.set(0,0,0);hero.position.set(0,0,0);
+  $('lv').textContent='Level '+level+': '+name;$('fill').style.width='0';
+  strip();
+}
+
+let hints=0,slow=0,safe=0,counting=false;
+try{hints=+localStorage.getItem('swingHints')||0}catch(e){}
+function wallet(){
+  $('wbtn').textContent='👛 '+hints;
+  $('use').disabled=!hints||(state!=='play'&&state!=='over')||counting;
+  $('cont').hidden=!(state==='over'&&hints&&$('h').textContent==='Game over');
+  try{localStorage.setItem('swingHints',hints)}catch(e){}
+}
+function useHint(){
+  if(!hints||counting||(state!=='play'&&state!=='over'))return;
+  hints--;clearTimeout(timer);$('wallet').hidden=true;run=false;
+  if(state==='over'){state='play';safe=3;hero.rotation.x=0;$('panel').style.display='none'}
+  else slow=6;
+  wallet();
+}
+$('wbtn').onclick=()=>{$('wallet').hidden=!$('wallet').hidden;run=false;wallet()};
+$('use').onclick=$('cont').onclick=useHint;
+$('get').onclick=()=>{
+  let c=1;counting=true;$('get').disabled=true;$('get').textContent=c;wallet();
+  const id=setInterval(()=>{
+    if(++c<=5){$('get').textContent=c;return}
+    clearInterval(id);counting=false;hints++;$('get').disabled=false;$('get').textContent='+ Hint';wallet();
+  },1000);
+};
+function show(h,msg,b){$('h').textContent=h;$('msg').textContent=msg;$('btn').textContent=b;$('panel').style.display='flex';wallet()}
+$('btn').onclick=()=>{scrollTo(0,0);if(state!=='menu')build();state='play';$('panel').style.display='none';slow=safe=0;wallet()};
+
+$('lvbtn').onclick=()=>{const el=$('levels');el.hidden=!el.hidden;run=false;const c=el.querySelector('.now');if(!el.hidden&&c)c.scrollIntoView({block:'center'})};
+$('game').addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pointercancel',stop);
+// hold anywhere = run, let go = stop, slide = steer. Play button is not needed.
+let lastX=null;
+function down(e,px){
+  if(scrollY>5)return;
+  if(e.target.closest('button,#levels,#wallet,#panel')||!e.target.closest('#game'))return;
+  $('levels').hidden=true;$('wallet').hidden=true;
+  if(state==='over'||state==='win')build();
+  if(state!=='play'){state='play';$('panel').style.display='none';slow=safe=0;wallet()}
+  run=true;lastX=px;
+}
+function move(px){if(lastX===null)return;tx=Math.max(-2.5,Math.min(2.5,tx+(px-lastX)/innerWidth*14));lastX=px}
+function up(){run=false;lastX=null}
+let touched=0,ev='none';
+addEventListener('touchstart',e=>{touched=Date.now();ev='start';down(e,e.touches[0].clientX);if(lastX!==null&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+addEventListener('touchmove',e=>{if(lastX!==null){if(e.cancelable)e.preventDefault();move(e.touches[0].clientX)}},{capture:true,passive:false});
+addEventListener('touchend',e=>{touched=Date.now();ev='end';if(!e.touches.length)up()},true);
+addEventListener('touchcancel',()=>{ev='cancel';up()},true);
+addEventListener('mousedown',e=>{if(Date.now()-touched>800)down(e,e.clientX)});
+addEventListener('mousemove',e=>{if(Date.now()-touched>800)move(e.clientX)});
+addEventListener('mouseup',()=>{if(Date.now()-touched>800)up()});
+addEventListener('blur',up);
+const keys={};
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min((now-last)/1000,.033);last=now;t+=dt;
+  slow=Math.max(0,slow-(state==='play'&&$('wallet').hidden?dt:0));
+  for(const o of obs){o.ph+=dt*o.w*(slow?.35:1);o.move(o.ph)}
+  if(state==='play'&&scrollY<=5&&$('levels').hidden&&$('wallet').hidden){
+    safe=Math.max(0,safe-dt);hero.visible=!safe||Math.floor(t*8)%2===0;
+    const go=run||keys.ArrowUp;
+    tx=Math.max(-2.5,Math.min(2.5,tx+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*6*dt));
+    const hit=(px,pz)=>obs.some(o=>o.solid&&o.hit(px,-pz-o.d));
+    const nx=x+(tx-x)*Math.min(1,dt*12);
+    if(!hit(nx,z))x=nx;
+    if(go&&!hit(x,z-7*dt)){z-=7*dt;step+=dt*13}
+    limbs.forEach((l,i)=>{const p=step+(i===1||i===2?Math.PI:0);
+      l.rotation.x=go?Math.sin(p)*.8:0;
+      l.userData.k.rotation.x=i<2?(go?-.2-Math.max(0,Math.cos(p))*1.1:0):(go?1.2:.15)});
+    hero.position.set(cx(-z)+x,cy(-z)+(go?Math.abs(Math.sin(step))*.1:0),z);
+    for(const o of obs){
+      if(!safe&&state==='play'&&!o.solid&&o.hit(x,-z-o.d)){
+        state='over';run=false;hero.visible=true;
+        if(navigator.vibrate)navigator.vibrate(200);
+        timer=setTimeout(()=>show('Game over','You got hit. Watch how it moves, then run.','Try again'),900);
+      }
+    }
+    $('fill').style.width=Math.min(100,-z/len*100)+'%';
+    if(state==='play'&&-z>=len){
+      state='win';run=false;level++;best=Math.max(best,level);
+      try{localStorage.setItem('jhoolaLevel',best)}catch(e){}
+      strip();
+      show('Level complete!','The next level is unlocked.','Play level '+level);
+    }
+  }else if(state==='over'){
+    // fall stays on the bridge
+    hero.rotation.x+=(1.45-hero.rotation.x)*dt*7;
+  }
+  const d=-z,py=cy(d);
+  const away=scrollY>5,root=document.documentElement.classList;
+  root.toggle('away',away);root.toggle('playing',state==='play'&&!away);
+  if(away&&run)up();
+  $('dbg').textContent='v15 | '+state+' | touch '+(run?'ON':'OFF')+' | '+Math.round(-z)+' m | '+ev;
+  cam.position.set(cx(d-8.5)+x*.4,cy(d-8.5)+7,z+8.5);cam.lookAt(cx(d+6)+x*.25,cy(d+6)+1.5,z-6);
+  sun.position.set(cx(d)+8,py+18,z+6);sun.target.position.set(cx(d),py,z-6);
+  R.render(scene,cam);requestAnimationFrame(loop);
+}
+build();wallet();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
 
