@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://sitemaps.org">
   <url>
-    <loc>https://github.io</loc>
+    <loc>https://arro34.github.io/</loc>
     <priority>1.0</priority>
   </url>
   <url>
@@ -13,7 +13,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://arro34.github.io/runner/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://github.io</loc>
     <priority>0.8</priority>
-  </url> 
+  </url>
 </urlset>
+
