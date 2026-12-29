@@ -38,7 +38,7 @@ canvas{display:block}
 #go{font-size:5vmin;font-weight:800;padding:2.5vmin 9vmin;border:0;border-radius:9vmin;background:#ffb000}
 html{--bg:#f4f8fb;--card:#fff;--tx:#1d2b36;--hd:#0f5c7a;overflow-x:hidden}
 @media(prefers-color-scheme:dark){html{--bg:#0f171d;--card:#18242d;--tx:#dbe6ed;--hd:#7fd0f0}}
-canvas{position:fixed;left:0;top:0;z-index:-1}
+canvas:not(#map){position:fixed;left:0;top:0;z-index:-1}
 #guide{position:relative;z-index:6;margin-top:100vh;background:var(--bg);color:var(--tx);padding:24px 16px 48px;font-size:17px;line-height:1.65;touch-action:pan-y;user-select:text;-webkit-user-select:text}
 #guide section{max-width:720px;margin:0 auto 18px;padding:20px;background:var(--card);border-radius:14px}
 #guide h2{color:var(--hd);font-size:24px;margin-bottom:10px}
@@ -297,4 +297,3 @@ loadLevel();brief();requestAnimationFrame(frame);
 </script>
 </body>
 </html>
-
