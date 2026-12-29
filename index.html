@@ -62,15 +62,17 @@
     <span class="play">▶ Play</span>
   </a>
 
-    <!-- Game 2: Maze Escape (यहाँ अपनी jpg फ़ाइल का नाम बदल सकते हैं) -->
+  <!-- Game 2: Maze Escape (यहाँ अपनी jpg फ़ाइल का नाम बदल सकते हैं) -->
   <a href="maze/" class="game-card" data-cat="puzzle">
     <div class="game-thumb">
-      <img src="image_search_1798120100311.jpg" alt="Maze Escapeiv>
-    <div class="game-title">Maze Escape</d<span class="play">▶ Play</span>
-  </a> 
+      <img src="image_search_1798120100311.jpg" alt="Maze Escape">
+    </div>
+    <div class="game-title">Maze Escape</div>
+    <span class="play">▶ Play</span>
+  </a>
 
-    <!-- Game 3: Mountain Trail Run (यहाँ अपनी jpg फ़ाइल का नाम बदल सकते हैं) --> 
-    <a href="runner/" class="game-card" data-cat="puzzle">
+  <!-- Game 3: Mountain Trail Run (यहाँ अपनी jpg फ़ाइल का नाम बदल सकते हैं) -->
+  <a href="runner/" class="game-card" data-cat="puzzle">
     <div class="game-thumb">
       <img src="IMG_20261227_071304.jpg" alt="Mountain Trail">
     </div>
@@ -78,16 +80,16 @@
     <span class="play">▶ Play</span>
   </a>
 
-  <!-- Game 4: TrekPulse (यहाँ अपनी jpg फ़ाइल का नाम बदल सकते हैं) --> 
-<a href="TrekPulse/" class="game-card" data-cat="puzzle">
+  <!-- Game 4: TrekPulse (यहाँ अपनी jpg फ़ाइल का नाम बदल सकते हैं) -->
+  <a href="TrekPulse/" class="game-card" data-cat="puzzle">
     <div class="game-thumb">
       <img src="IMG_20261228_093025.jpg" alt="TrekPulse">
     </div>
     <div class="game-title">TrekPulse</div>
     <span class="play">▶ Play</span>
-</a>
+  </a>
 
-    <!-- Game 5:monster truck  (यहाँ अपनी jpg फ़ाइल का नाम बदल सकते हैं) --> 
+  <!-- Game 5: monster truck (यहाँ अपनी jpg फ़ाइल का नाम बदल सकते हैं) -->
   <a href="monster truck/" class="game-card" data-cat="puzzle">
     <div class="game-thumb">
       <img src="IMG_20261229_075225.jpg" alt="monster truck">
@@ -95,7 +97,7 @@
     <div class="game-title">monster truck</div>
     <span class="play">▶ Play</span>
   </a>
-  
+
 </main>
 
 <p id="empty" hidden>No games found. Try another name or category.</p>
@@ -118,7 +120,7 @@
   const REPO = 'arro34.github.io';
 
   // जो गेम्स ऊपर पहले से लगे हैं, उन्हें दोबारा लोड होने से रोकना
-  const FIXED_FOLDERS = ['arro', 'maze', 'runner' , 'TrekPulse' , 'monster truck'];
+  const FIXED_FOLDERS = ['arro', 'maze', 'runner', 'TrekPulse', 'monster truck'];
 
   const CUSTOM_GAMES = {
     'game2': { title: 'Jigzy Puzzle', cat: 'puzzle', img: 'image_search_1798037222420.png' }
@@ -135,7 +137,7 @@
 
   async function loadGames() {
     try {
-      const res = await fetch(`https://github.com{USER}/${REPO}/contents/`);
+      const res = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/`);
       if (!res.ok) return;
       const items = await res.json();
 
@@ -167,7 +169,7 @@
         card.dataset.cat = category;
         card.innerHTML = `
           <div class="game-thumb">
-            <img src="${imgSrc}" alt="${title}" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%232d2386%22/><text x=%2250%22 y=%2258%22 font-size=%2242%22 text-anchor=%22middle%22>🎮</text></svg>'">
+            <img src="${imgSrc}" alt="${title}" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%232d2386%22/%3E%3Ctext x=%2250%22 y=%2258%22 font-size=%2242%22 text-anchor=%22middle%22%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E';">
           </div>
           <div class="game-title">${title}</div>
           <span class="play">▶ Play</span>
