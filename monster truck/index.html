@@ -384,6 +384,7 @@ function getTerrainSlope(x) {
 
 // --- GAME STATE ---
 const MAX_HELP_CONTINUES = 5;
+const camZoom = 0.78;
 let gameRunning = false;
 let isCountingDown = false;
 let countdownTimer = null;
@@ -475,9 +476,9 @@ function resetGame() {
     wheelRot: 0,
     onGround: false
   };
-  camX = car.x - W * 0.28;
-  camY = car.y - H * 0.55;
-  generateAhead(car.x + W + 1500);
+  camX = car.x - (W / camZoom) * 0.22;
+  camY = car.y - (H / camZoom) * 0.56;
+  generateAhead(car.x + (W / camZoom) + 1800);
   updateHUD();
 }
 
@@ -502,9 +503,9 @@ function helpContinueGame() {
   keys.gas = false;
   keys.brake = false;
 
-  camX = car.x - W * 0.28;
-  camY = car.y - H * 0.55;
-  generateAhead(car.x + W + 1500);
+  camX = car.x - (W / camZoom) * 0.22;
+  camY = car.y - (H / camZoom) * 0.56;
+  generateAhead(car.x + (W / camZoom) + 1800);
 
   let count = 5;
   isCountingDown = true;
@@ -604,8 +605,9 @@ document.getElementById('help-btn').addEventListener('click', helpContinueGame);
 // --- DRAWING HELPERS ---
 function drawProps() {
   drawSignPost(250, 320, true);
+  const viewW = W / camZoom;
   for (const p of props) {
-    if (p.x < camX - 150 || p.x > camX + W + 150) continue;
+    if (p.x < camX - 180 || p.x > camX + viewW + 180) continue;
     if (p.type === 'bush') {
       ctx.fillStyle = '#6ab04c';
       ctx.beginPath();
@@ -659,17 +661,19 @@ function drawSignPost(x, y, isArrow) {
 }
 
 function drawTerrain() {
+  const viewW = W / camZoom;
+  const viewH = H / camZoom;
   const startX = Math.floor(camX / 12) * 12 - 24;
-  const endX = camX + W + 40;
+  const endX = camX + viewW + 60;
 
   ctx.fillStyle = '#6b4226';
   ctx.beginPath();
-  ctx.moveTo(startX, camY + H + 350);
+  ctx.moveTo(startX, camY + viewH + 550);
   for (let x = startX; x <= endX; x += 12) {
     const y = (x >= rampStartX && x <= rampEndX) ? 550 : getTerrainY(x);
     ctx.lineTo(x, y);
   }
-  ctx.lineTo(endX, camY + H + 350);
+  ctx.lineTo(endX, camY + viewH + 550);
   ctx.closePath();
   ctx.fill();
 
@@ -704,8 +708,9 @@ function drawTerrain() {
 }
 
 function drawItems() {
+  const viewW = W / camZoom;
   for (const c of coins) {
-    if (c.collected || c.x < camX - 50 || c.x > camX + W + 50) continue;
+    if (c.collected || c.x < camX - 60 || c.x > camX + viewW + 60) continue;
     ctx.save();
     ctx.translate(c.x, c.y);
     ctx.fillStyle = '#f1c40f';
@@ -724,7 +729,7 @@ function drawItems() {
   }
 
   for (const f of fuels) {
-    if (f.collected || f.x < camX - 50 || f.x > camX + W + 50) continue;
+    if (f.collected || f.x < camX - 60 || f.x > camX + viewW + 60) continue;
     ctx.save();
     ctx.translate(f.x, f.y);
     ctx.fillStyle = '#c0392b';
@@ -903,7 +908,9 @@ function update() {
 
       if (car.x < 60) { car.x = 60; car.vx = 0; }
 
-      generateAhead(car.x + W + 1500);
+      const viewW = W / camZoom;
+      const viewH = H / camZoom;
+      generateAhead(car.x + viewW + 1800);
 
       if (keys.gas || Math.abs(car.vx) > 2) {
         exhaustParticles.push({
@@ -940,8 +947,8 @@ function update() {
       } else {
         updateEngineSound(car.vx, keys.gas, true);
         updateHUD();
-        camX += (car.x - W * 0.28 - camX) * 0.1;
-        camY += (car.y - H * 0.55 - camY) * 0.08;
+        camX += (car.x - viewW * 0.22 - camX) * 0.1;
+        camY += (car.y - viewH * 0.56 - camY) * 0.08;
       }
     }
   } else {
@@ -952,6 +959,7 @@ function update() {
   ctx.fillRect(0, 0, W, H);
 
   ctx.save();
+  ctx.scale(camZoom, camZoom);
   ctx.translate(-camX, -camY);
 
   drawProps();
