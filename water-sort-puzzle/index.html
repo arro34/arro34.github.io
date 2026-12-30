@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water Sort Puzzle Online Free - Color Tube Game (No Download)</title>
+<meta name="description" content="Play Water Sort Puzzle online free in your browser! Sort colored liquids into matching glass tubes in this relaxing brain game. No download, Chromebook & mobile ready.">
+<meta name="keywords" content="water sort puzzle online free no download, color water sort game browser, free liquid sort brain puzzle, water tube puzzle game for chromebook">
+<style>
+:root{--bg:#171238;--panel:#251d52;--line:#4a3f8c;--text:#f3f1ff;--soft:#b9b2e4;--hi:#ffd34e;--w:clamp(40px,11vw,54px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+#game{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:12px;gap:12px;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:radial-gradient(circle at 50% 45%,#35277a,var(--bg) 70%)}
+header{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.3rem}
+#level{color:var(--hi);font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.tube:focus-visible{outline:3px solid var(--hi);outline-offset:4px}
+#board{flex:1;width:100%;max-width:560px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:48px 16px}
+.tube{position:relative;width:var(--w);height:calc(var(--w)*3.4);background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.55);border-top:0;border-radius:4px 4px 99px 99px;transform-origin:50% 0;transition:transform .28s ease}
+.tube::before{content:"";position:absolute;left:-5px;right:-5px;top:-4px;height:6px;border:2px solid rgba(255,255,255,.55);border-radius:6px}
+.tube::after{content:"";position:absolute;left:14%;top:8%;bottom:12%;width:12%;border-radius:9px;background:rgba(255,255,255,.28);pointer-events:none}
+.liq{position:absolute;inset:6px 3px 3px;border-radius:2px 2px 99px 99px;overflow:hidden;display:flex;flex-direction:column-reverse}
+.liq i{display:block;width:100%;height:0;flex:none;transition:height .35s linear;box-shadow:inset 0 3px 0 rgba(255,255,255,.3),inset -8px 0 10px rgba(0,0,0,.18)}
+.tube.sel{transform:translateY(-22px)}
+.tube.done{border-color:var(--hi);box-shadow:0 0 18px rgba(255,211,78,.5)}
+.tube.bad{animation:shake .3s}
+@keyframes shake{25%{translate:-6px}75%{translate:6px}}
+#stream{position:fixed;width:7px;border-radius:4px;display:none;z-index:4;pointer-events:none}
+#msg{min-height:1.6em;color:var(--soft);text-align:center}
+#tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+a{color:var(--soft)}
+#win{position:fixed;inset:0;background:rgba(10,7,30,.75);display:none;place-items:center;z-index:10;padding:20px}
+#win.show{display:grid}
+#win div{background:var(--panel);border:2px solid var(--hi);border-radius:20px;padding:28px;text-align:center;max-width:320px;width:100%}
+#next{background:var(--hi);color:#231a00;border:0;margin-top:16px}
+.bit{position:fixed;top:-12px;width:9px;height:14px;z-index:11;pointer-events:none;animation:fall 2s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+article{max-width:680px;margin:0 auto;padding:40px 20px 60px}
+article h2{font-size:1.35rem;margin:28px 0 10px}
+article h3{font-size:1.05rem;margin:18px 0 4px}
+article p,article li{color:var(--soft)}
+article ul{padding-left:20px}
+@media (prefers-reduced-motion:reduce){.tube,.liq i{transition:none}.bit{display:none}.tube.bad{animation:none}}
+</style>
+</head>
+<body>
+
+<main id="game">
+  <header>
+    <div><h1>Water Sort Puzzle</h1><div id="level"></div></div>
+    <button class="btn" id="mute"></button>
+  </header>
+  <div id="board"></div>
+  <p id="msg" role="status"></p>
+  <div id="tools">
+    <button class="btn" id="undo"></button>
+    <button class="btn" id="restart">Restart level</button>
+    <button class="btn" id="extra">+1 tube</button>
+  </div>
+  <a href="#about">How to play</a>
+</main>
+<div id="stream"></div>
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="wt">
+  <div><h2 id="wt">🎉 Level Complete!</h2><p id="wp"></p><button class="btn" id="next">Next Level</button></div>
+</div>
+
+<article id="about">
+<h2>About Water Sort Puzzle</h2>
+<p>Water Sort Puzzle is a relaxing color-sorting brain teaser that is easy to learn and surprisingly satisfying to master. Every level gives you a set of glass tubes filled with mixed layers of colorful liquid, and your goal is to separate them until each tube holds just one color. There is no timer and no score pressure, so you can think through every move at your own pace. The early levels work as a gentle warm-up, while later ones ask you to plan several pours ahead. Because the game runs instantly in your web browser, there is nothing to download or install. Open the page, tap a tube and start sorting, whether you have two spare minutes or a whole quiet evening.</p>
+
+<h2>How to Play &amp; Game Rules</h2>
+<p>Tap or click a tube to select it. The tube lifts slightly to show that it is ready. Next, tap another tube to pour the top color into it. A pour is allowed only when the destination tube is empty or its top color matches the liquid you are moving, and there must be free space. If several layers of the same color sit together, they move as one, as far as room allows. Tap the selected tube again to put it down. Use your empty tubes wisely, because they are the key to untangling difficult stacks. Made a mistake? The Undo button reverses up to five moves. Restart Level resets the puzzle, and the +1 Tube button adds one extra empty tube once per level. Fill every color completely to win.</p>
+
+<h2>Key Features</h2>
+<ul>
+<li><strong>Unlimited levels:</strong> puzzles start with three colors and grow to seven, with more tangled mixes as you advance.</li>
+<li><strong>Saved progress:</strong> your current level is stored in your browser, so you can return later.</li>
+<li><strong>Smooth animations:</strong> tubes lift, tilt and pour with satisfying visual feedback.</li>
+<li><strong>Optional sound:</strong> light sound effects can be muted with a single tap.</li>
+<li><strong>Helpful tools:</strong> undo, restart and an extra tube keep you moving when a puzzle gets tricky.</li>
+<li><strong>Mobile and Chromebook ready:</strong> large touch targets work with fingers, trackpads, mice and keyboards.</li>
+<li><strong>Zero login:</strong> no account, sign-up or app store visit is needed.</li>
+<li><strong>Relaxed play:</strong> no timers and no lives, just you and the puzzle.</li>
+</ul>
+
+<h2>Frequently Asked Questions (FAQs)</h2>
+<h3>Can I play this game on a school Chromebook?</h3>
+<p>The game is built to run in the Chrome browser without any installation or extension. Access still depends on your school's web filters and rules, so if the page is blocked, please follow your school's policy and play it at another time.</p>
+<h3>How does the extra tube work?</h3>
+<p>Press +1 Tube to add one empty tube to the current puzzle. It gives you more room to shuffle colors around when you feel stuck. You can use it once on each level, and restarting the level removes it so you can try again.</p>
+<h3>Does it work on phones and tablets?</h3>
+<p>Yes. The layout adjusts to smaller screens, and every action works with a simple tap. It plays well in modern mobile browsers, including Chrome and Safari, in either portrait or landscape orientation.</p>
+</article>
+
+<script>
+const COLORS=['#ff4d5e','#3b8cff','#35d07f','#ffd93d','#a564f5','#ff9130','#31d6e8'];
+const NAMES=['red','blue','green','yellow','purple','orange','cyan'];
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let level=Math.max(1,parseInt(store.get('ws_level'))||1),muted=store.get('ws_mute')==='1';
+let tubes=[],history=[],sel=-1,busy=false,extraUsed=false,els=[],ac;
+
+function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const topOf=t=>t[t.length-1];
+const run=t=>{let n=0;while(n<t.length&&t[t.length-1-n]===topOf(t))n++;return n};
+const solved=t=>t.length===4&&run(t)===4;
+const canPour=(a,b)=>a.length>0&&b.length<4&&(!b.length||topOf(a)===topOf(b));
+const won=s=>s.every(t=>!t.length||solved(t));
+
+function solvable(start){
+  const seen=new Set();let nodes=0;
+  function dfs(s){
+    if(won(s))return true;
+    const key=[...s].sort().join('|');
+    if(seen.has(key)||++nodes>30000)return false;
+    seen.add(key);
+    for(let a=0;a<s.length;a++){
+      if(!s[a]||solved(s[a]))continue;
+      for(let b=0;b<s.length;b++){
+        if(a===b||!canPour(s[a],s[b]))continue;
+        if(!s[b]&&run(s[a])===s[a].length)continue;
+        const n=Math.min(run(s[a]),4-s[b].length),c=[...s];
+        c[b]+=s[a].slice(-n);c[a]=s[a].slice(0,-n);
+        if(dfs(c))return true;
+      }
+    }
+    return false;
+  }
+  return dfs(start);
+}
+
+function generate(lv){
+  const colors=Math.min(7,3+Math.floor((lv-1)/2)),rand=rng(lv*9973);
+  const maxPairs=Math.max(1,colors-Math.floor(lv/4));
+  for(let tries=0;tries<600;tries++){
+    const u=[];for(let c=0;c<colors;c++)u.push(c,c,c,c);
+    for(let i=u.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[u[i],u[j]]=[u[j],u[i]]}
+    const s=[];let pairs=0;
+    for(let c=0;c<colors;c++){
+      const t=u.slice(c*4,c*4+4).join('');s.push(t);
+      for(let k=1;k<4;k++)if(t[k]===t[k-1])pairs++;
+    }
+    s.push('','');
+    if(!s.some(solved)&&(pairs<=maxPairs||tries>300)&&solvable(s))return s;
+  }
+  return ['0001','1112','2220','',''];
+}
+
+function load(){
+  tubes=generate(level);history=[];sel=-1;busy=false;extraUsed=false;
+  $('win').classList.remove('show');
+  build();
+}
+function build(){
+  $('board').innerHTML='';
+  els=tubes.map((_,i)=>{
+    const b=document.createElement('button');
+    b.className='tube';b.innerHTML='<span class="liq"><i></i><i></i><i></i><i></i></span>';
+    b.onclick=()=>tap(i);$('board').appendChild(b);return b;
+  });
+  render();
+}
+function render(){
+  els.forEach((el,i)=>{
+    const t=tubes[i];
+    el.querySelectorAll('i').forEach((l,k)=>{
+      if(k<t.length){l.style.background=COLORS[t[k]];l.style.height='25%'}else l.style.height='0';
+    });
+    el.classList.toggle('sel',sel===i);
+    el.classList.toggle('done',solved(t));
+    el.setAttribute('aria-label','Tube '+(i+1)+': '+(t?[...t].reverse().map(c=>NAMES[c]).join(', '):'empty'));
+    el.setAttribute('aria-pressed',sel===i);
+  });
+  $('level').textContent='Level '+level;
+  $('undo').textContent='Undo ('+history.length+')';
+  $('undo').disabled=!history.length;
+  $('extra').disabled=extraUsed;
+  $('mute').textContent=muted?'🔇 Unmute':'🔊 Mute';
+  const stuck=!won(tubes)&&!tubes.some((a,i)=>tubes.some((b,j)=>i!==j&&canPour(a,b)));
+  $('msg').textContent=stuck?'No moves left. Undo, restart or add a tube.':'';
+}
+
+function beep(from,to,dur){
+  if(muted)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+    o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);
+    g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function tap(i){
+  if(busy)return;
+  if(sel<0){if(tubes[i]){sel=i;beep(500,700,.08)}render();return}
+  if(sel===i){sel=-1;render();return}
+  const a=sel;
+  if(!canPour(tubes[a],tubes[i])){
+    sel=tubes[i]?i:-1;render();
+    els[i].classList.add('bad');beep(180,120,.15);
+    setTimeout(()=>els[i]&&els[i].classList.remove('bad'),300);
+    return;
+  }
+  busy=true;
+  const src=els[a],dst=els[i],color=COLORS[topOf(tubes[a])];
+  const n=Math.min(run(tubes[a]),4-tubes[i].length);
+  src.style.transition='none';src.classList.remove('sel');src.style.transform='';
+  const s=src.getBoundingClientRect(),d=dst.getBoundingClientRect();
+  src.classList.add('sel');src.offsetWidth;src.style.transition='';
+  const dir=d.left>=s.left?1:-1;
+  src.style.zIndex=5;
+  src.style.transform=`translate(${d.left-s.left-dir*10}px,${d.top-s.top-34}px) rotate(${dir*72}deg)`;
+  await wait(290);
+  const st=$('stream');
+  st.style.cssText=`display:block;background:${color};left:${d.left+d.width/2-3.5}px;top:${d.top-34}px;height:${34+d.height*(1-tubes[i].length/4*.9)-4}px`;
+  history.push([...tubes]);if(history.length>5)history.shift();
+  tubes[i]+=tubes[a].slice(-n);tubes[a]=tubes[a].slice(0,-n);
+  sel=a;render();
+  beep(300,750,.38);
+  await wait(380);
+  st.style.display='none';
+  sel=-1;src.style.transform='';render();
+  await wait(280);
+  src.style.zIndex='';busy=false;
+  if(won(tubes))celebrate();
+}
+
+function celebrate(){
+  store.set('ws_level',level+1);
+  $('wp').textContent='You sorted every color in level '+level+'.';
+  $('win').classList.add('show');$('next').focus();
+  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,f,.2),k*110));
+  for(let k=0;k<40;k++){
+    const c=document.createElement('div');c.className='bit';
+    c.style.cssText=`left:${Math.random()*100}%;background:${COLORS[k%7]};animation-delay:${Math.random()*.5}s`;
+    document.body.appendChild(c);setTimeout(()=>c.remove(),2700);
+  }
+}
+
+$('undo').onclick=()=>{if(busy||!history.length)return;tubes=history.pop();sel=-1;render()};
+$('restart').onclick=()=>{if(!busy)load()};
+$('extra').onclick=()=>{
+  if(busy||extraUsed)return;
+  extraUsed=true;tubes.push('');history.forEach(h=>h.push(''));sel=-1;build();
+};
+$('mute').onclick=()=>{muted=!muted;store.set('ws_mute',muted?'1':'0');render()};
+$('next').onclick=()=>{level++;store.set('ws_level',level);load()};
+load();
+</script>
+</body>
+</html>
