@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10x10 Block Puzzle Online Free - Block Blast Browser Game</title>
+<meta name="description" content="Play 10x10 Block Puzzle online free with no download! Drag and fit colorful blocks on the grid in this relaxing Block Blast style brain game for PC, mobile, and Chromebook.">
+<meta name="keywords" content="10x10 block puzzle game online free no download, block blast browser game free, free grid block puzzle for adults, unblocked block puzzle chromebook">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#17143a;color:#eeedff;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{display:flex;flex-direction:column;align-items:center;padding:10px 12px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-bottom:8px}
+.score{font-size:13px;color:#aaa6e0;line-height:1.2}
+.score b{display:block;font-size:26px;color:#fff;font-variant-numeric:tabular-nums}
+#best{color:#ffd23f}
+button{font:600 14px system-ui,sans-serif;color:#fff;background:#3b357a;border:0;border-bottom:3px solid #27225a;border-radius:10px;padding:9px 14px;cursor:pointer}
+button:focus-visible{outline:2px solid #ffd23f}
+#wrap{position:relative}
+canvas{display:block;width:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0d0b28cc;border-radius:12px}
+#over[hidden]{display:none}
+#over div{background:#2b2666;padding:26px 30px;border-radius:18px;text-align:center}
+#over button{background:#1fae64;border-color:#127a43;margin-top:14px;padding:12px 26px}
+.more{margin:8px;color:#aaa6e0;font-size:14px}
+article{max-width:680px;margin:0 auto;padding:24px 20px 48px;color:#cfcdf2}
+h2{color:#fff;font-size:21px;margin:28px 0 8px}
+h3{color:#fff;font-size:16px;margin:14px 0 2px}
+ul{padding-left:20px}
+li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<div id="game">
+  <div class="bar">
+    <div class="score">Score<b id="score">0</b></div>
+    <div class="score">Best<b id="best">0</b></div>
+    <button id="mute">Mute</button>
+    <button id="restart">Restart</button>
+  </div>
+  <div id="wrap">
+    <canvas id="c" aria-label="10 by 10 block puzzle board"></canvas>
+    <div id="over" hidden><div role="dialog">
+      <h2 style="margin:0">Game Over - No More Moves</h2>
+      <p>Final score: <b id="final">0</b></p>
+      <button id="again">Play Again</button>
+    </div></div>
+  </div>
+</div>
+<p class="more">Scroll down for how to play</p>
+</main>
+
+<article>
+<h2>About 10x10 Block Puzzle</h2>
+<p>10x10 Block Puzzle is a relaxing brain teaser in the Block Blast style, built for anyone who enjoys a calm but clever challenge. Your goal is simple: fit colorful shapes onto a square grid, complete lines, and keep the board open for as long as you can. Each game starts easy, then gradually asks for sharper planning as free space disappears. There are no apps to download, no installation steps, and no account to create. Just open the page and start playing instantly in your web browser. Whether you have two minutes during a coffee break or a quiet evening to chase a new record, this free grid puzzle offers a satisfying way to exercise spatial thinking at your own comfortable pace.</p>
+
+<h2>How to Play &amp; Controls</h2>
+<p>Three block shapes wait in the tray below the 10x10 board. Press or click a shape, drag it over the grid, and release it where you want it to stay. A faint shadow shows exactly where the piece will land, so you can check the fit before letting go. Shapes cannot be rotated or placed on top of filled squares. Fill all ten squares in a horizontal row or vertical column to clear it and free up room. Clearing several lines with one move earns a larger combo bonus: 100 points for one line, 300 for two, and 600 for three. Every placed square also adds a point. After all three shapes are used, a new set appears. The game ends when no remaining shape can fit anywhere.</p>
+
+<h2>Key Features</h2>
+<ul>
+<li><b>Smooth drag and drop</b> that responds naturally to fingers, mouse pointers, and Chromebook touchpads.</li>
+<li><b>Ghost preview</b> that shows the landing position before you commit, helping you avoid accidental placements.</li>
+<li><b>Saved high score</b> stored in your own browser, so your best result is waiting when you return.</li>
+<li><b>Combo scoring</b> that rewards patient planning when you clear multiple rows and columns together.</li>
+<li><b>Responsive layout</b> that adjusts to phones, tablets, desktop computers, and Chromebooks.</li>
+<li><b>Optional sound effects</b> with a one-tap mute button for quiet places.</li>
+<li><b>Zero login and no download</b>, so there are no forms, passwords, or installations between you and the puzzle.</li>
+<li><b>Instant restart</b> whenever you want a completely fresh board.</li>
+</ul>
+
+<h2>Frequently Asked Questions (FAQs)</h2>
+<h3>Can I play on a school Chromebook?</h3>
+<p>The game runs in the Chrome browser without extensions or installation, so it works well on Chromebooks. However, access depends on your school's network rules. If the website is restricted, please respect that policy and play at home or ask a teacher whether it is allowed during free time.</p>
+<h3>Is there a time limit?</h3>
+<p>No. There is no countdown or move timer, so you can study the board and all three shapes for as long as you like. A game finishes only when none of the available pieces can be placed.</p>
+<h3>Does it support mobile touch screens?</h3>
+<p>Yes. Touch a shape and drag it onto the board. The piece floats slightly above your finger, keeping the landing area visible, and the page stays still while you drag.</p>
+</article>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+const H=14.4,COLORS=['#22d3ee','#ffd23f','#a855f7','#2fd673','#ff4d5e','#ff922b','#3b82f6'];
+// Build every unique rotation of each base shape
+const SHAPES=[];
+['1','11','111','1111','11111','11/11','111/111/111','11/10','100/100/111','111/010','110/011','011/110','111/100'].forEach(s=>{
+  let m=s.split('/').map(r=>[...r].map(Number));
+  const seen=new Set();
+  for(let i=0;i<4;i++){
+    const key=JSON.stringify(m);
+    if(!seen.has(key)){seen.add(key);SHAPES.push({w:m[0].length,h:m.length,
+      cells:m.flatMap((r,y)=>r.map((v,x)=>v?[x,y]:null).filter(Boolean))});}
+    m=m[0].map((_,x)=>m.map(r=>r[x]).reverse());
+  }
+});
+
+let board,tray,score,best=0,drag=null,pops=[],note=null,U=40,muted=false,ac;
+try{best=+localStorage.getItem('bp10best')||0}catch(e){}
+
+function sound(freqs){
+  if(muted)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    ac.resume();
+    freqs.forEach((f,i)=>{
+      const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.07;
+      o.frequency.value=f;v.gain.setValueAtTime(.15,t);v.gain.exponentialRampToValueAtTime(.001,t+.15);
+      o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.16);
+    });
+  }catch(e){}
+}
+const rnd=a=>a[Math.random()*a.length|0];
+const deal=()=>[0,1,2].map(()=>({...rnd(SHAPES),color:rnd(COLORS)}));
+const fits=(p,c,r)=>p.cells.every(([x,y])=>{const a=c+x,b=r+y;return a>=0&&b>=0&&a<10&&b<10&&!board[b][a]});
+const canPlace=p=>board.some((row,r)=>row.some((_,c)=>fits(p,c,r)));
+
+function hud(){
+  if(score>best){best=score;try{localStorage.setItem('bp10best',best)}catch(e){}}
+  $('score').textContent=score;$('best').textContent=best;
+}
+function reset(){
+  board=Array.from({length:10},()=>Array(10).fill(null));
+  tray=deal();score=0;drag=null;pops=[];note=null;$('over').hidden=true;hud();
+}
+function place(i,c,r){
+  const p=tray[i];
+  p.cells.forEach(([x,y])=>board[r+y][c+x]=p.color);
+  score+=p.cells.length;tray[i]=null;
+  const rows=[],cols=[];
+  for(let n=0;n<10;n++){
+    if(board[n].every(Boolean))rows.push(n);
+    if(board.every(row=>row[n]))cols.push(n);
+  }
+  const lines=rows.length+cols.length,now=performance.now();
+  if(lines){
+    for(let y=0;y<10;y++)for(let x=0;x<10;x++)
+      if(rows.includes(y)||cols.includes(x)){
+        pops.push({x,y,color:board[y][x],t:now+(x+y)*15});board[y][x]=null;
+      }
+    score+=50*lines*(lines+1);
+    note={text:(lines>1?'Combo x'+lines+'  ':'')+'+'+50*lines*(lines+1),t:now};
+    sound([523,659,784,1047].slice(0,Math.min(4,lines+2)));
+  }else sound([220]);
+  if(tray.every(t=>!t))tray=deal();
+  hud();
+  if(!tray.some(t=>t&&canPlace(t))){$('final').textContent=score;$('over').hidden=false;sound([392,311,233]);}
+}
+
+function resize(){
+  const w=Math.max(240,Math.min(innerWidth-24,480,(innerHeight-130)*10/H));
+  $('game').style.width=w+'px';
+  const d=devicePixelRatio||1;
+  cv.width=w*d;cv.height=w*H/10*d;U=w/10;
+}
+function box(x,y,w,h,r,fill){
+  g.beginPath();g.moveTo(x+r,y);
+  g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);
+  g.fillStyle=fill;g.fill();
+}
+// Glossy tile, in board-cell units
+function tile(x,y,s,color,alpha=1){
+  g.globalAlpha=alpha;
+  box(x+s*.04,y+s*.04,s*.92,s*.92,s*.18,color);
+  box(x+s*.04,y+s*.72,s*.92,s*.24,s*.12,'#0003');
+  box(x+s*.14,y+s*.1,s*.72,s*.3,s*.12,'#fff5');
+  g.globalAlpha=1;
+}
+const piece=(p,x,y,s,a)=>p.cells.forEach(([i,j])=>tile(x+i*s,y+j*s,s,p.color,a));
+// Where the dragged piece floats, and the grid square it snaps to
+function dragPos(){
+  const p=tray[drag.i];
+  const x=drag.x-p.w/2,y=drag.touch?drag.y-p.h-1:drag.y-p.h/2;
+  return {p,x,y,c:Math.round(x),r:Math.round(y)};
+}
+
+function draw(now){
+  const k=cv.width/10;
+  g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,10,H);
+  box(0,0,10,10,.25,'#0f0d2c');
+  for(let y=0;y<10;y++)for(let x=0;x<10;x++){
+    box(x+.05,y+.05,.9,.9,.14,'#242055');
+    if(board[y][x])tile(x,y,1,board[y][x]);
+  }
+  box(0,10.3,10,4.1,.25,'#211d50');
+  tray.forEach((p,i)=>{
+    if(p&&!(drag&&drag.i===i))
+      piece(p,i*10/3+(10/3-p.w*.6)/2,10.35+(4-p.h*.6)/2,.6,canPlace(p)?1:.3);
+  });
+  pops=pops.filter(q=>now-q.t<300);
+  pops.forEach(q=>{
+    const a=Math.max(0,(now-q.t)/300),s=1+a*.5;
+    tile(q.x+(1-s)/2,q.y+(1-s)/2,s,q.color,1-a);
+  });
+  if(drag){
+    const d=dragPos();
+    if(fits(d.p,d.c,d.r))piece(d.p,d.c,d.r,1,.35);
+    piece(d.p,d.x,d.y,1,.95);
+  }
+  if(note&&now-note.t<900){
+    g.globalAlpha=1-(now-note.t)/900;g.fillStyle='#fff';
+    g.font='800 .9px system-ui';g.textAlign='center';
+    g.fillText(note.text,5,5-(now-note.t)/900);g.globalAlpha=1;
+  }
+  requestAnimationFrame(draw);
+}
+
+function point(e){
+  const b=cv.getBoundingClientRect();
+  return {x:(e.clientX-b.left)/b.width*10,y:(e.clientY-b.top)/b.height*H};
+}
+cv.addEventListener('pointerdown',e=>{
+  const q=point(e),i=Math.min(2,Math.max(0,q.x*.3|0));
+  if(drag||q.y<10.3||!tray[i]||e.button>0)return;
+  e.preventDefault();cv.setPointerCapture(e.pointerId);
+  drag={i,id:e.pointerId,touch:e.pointerType!=='mouse',...q};
+});
+cv.addEventListener('pointermove',e=>{
+  if(drag&&e.pointerId===drag.id)Object.assign(drag,point(e));
+});
+cv.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  Object.assign(drag,point(e));
+  const d=dragPos(),i=drag.i;drag=null;
+  if(fits(d.p,d.c,d.r))place(i,d.c,d.r);
+});
+cv.addEventListener('pointercancel',()=>drag=null);
+$('restart').onclick=$('again').onclick=reset;
+$('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'Unmute':'Mute'};
+addEventListener('resize',resize);
+reset();resize();requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
