@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parking Jam Puzzle Online Free - Unblock Car Game (No Download)</title>
+<meta name="description" content="Play Parking Jam Car Unblock Puzzle online free in your browser! Slide blocking cars and escape the traffic grid in this fun brain game for PC, mobile, and Chromebook.">
+<meta name="keywords" content="unblock car parking puzzle game online free, parking jam browser game no download, rush hour car puzzle online, free car escape logic game chromebook">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#12324a;color:#f4f8fb;font:16px/1.6 "Trebuchet MS",system-ui,sans-serif}
+main,article{width:min(94vw,500px,calc(100vh - 210px));min-width:290px;margin:auto}
+article{width:min(92vw,680px);padding:30px 0}
+h1{font-size:1.35rem;margin:10px 0 4px;text-align:center}
+h2{color:#ffd23f;font-size:1.2rem}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:8px 0}
+button,select{font:700 .9rem inherit;font-family:inherit;border:0;border-radius:8px;padding:9px 12px;background:#ffd23f;color:#17202a;cursor:pointer}
+button:disabled{opacity:.45}
+#wrap{padding-right:22px;position:relative}
+#board{position:relative;aspect-ratio:1;touch-action:none;user-select:none;border:5px solid #dfe6ea;border-radius:8px;
+background:repeating-linear-gradient(90deg,transparent 0 calc(16.666% - 2px),#ffffff55 calc(16.666% - 2px) 16.666%),repeating-linear-gradient(transparent 0 calc(16.666% - 2px),#ffffff33 calc(16.666% - 2px) 16.666%),radial-gradient(#ffffff18 1px,transparent 1.5px) 0 0/7px 7px,#46505a}
+#gate{position:absolute;right:0;top:33.33%;height:16.66%;width:24px;background:repeating-linear-gradient(45deg,#ffd23f 0 7px,#17202a 7px 14px);writing-mode:vertical-rl;text-align:center;font:900 11px/24px sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.car{position:absolute;padding:4px;cursor:grab;touch-action:none;transition:left .12s,top .12s}
+.car.drag{transition:none;cursor:grabbing}
+.car i{display:block;width:100%;height:100%;border-radius:14px;background:var(--c);box-shadow:inset 0 -5px #0004,0 3px 5px #0007;position:relative}
+.car i:before,.car i:after{content:"";position:absolute;background:#d9f3ff;border-radius:4px;top:18%;bottom:22%;width:12%;right:14%}
+.car i:after{right:auto;left:10%;width:8%}
+.car.v i:before,.car.v i:after{left:18%;right:18%;width:auto;height:12%;top:14%;bottom:auto}
+.car.v i:after{top:auto;bottom:11%;height:8%}
+.car.hero i{background:linear-gradient(#e5202e 38%,#fff 38% 46%,#e5202e 46% 54%,#fff 54% 62%,#e5202e 62%)}
+.car.bump i{animation:b .18s}
+.car.out{transition:left .6s ease-in}
+@keyframes b{50%{transform:scale(.93)}}
+#win{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:5}
+#win div{background:#fff;color:#17202a;border-radius:16px;padding:22px 30px;text-align:center;width:min(88vw,330px)}
+</style>
+</head>
+<body>
+<main>
+<h1>Parking Jam Car Unblock Puzzle</h1>
+<div class="bar"><select id="sel" aria-label="Level"></select><span id="info" aria-live="polite"></span></div>
+<div id="wrap"><div id="board"></div><div id="gate">EXIT</div></div>
+<div class="bar"><button id="undo">Undo move</button><button id="restart">Restart level</button><button id="mute">Sound: on</button></div>
+</main>
+<div id="win" role="dialog" aria-modal="true"><div><h2 style="color:#e5202e;margin:0">🎉 Level Cleared! 🎉</h2><p id="res"></p><button id="next">Next Level</button></div></div>
+<article>
+<h2>About Parking Jam Car Unblock Puzzle</h2>
+<p>Parking Jam Car Unblock Puzzle is a traffic escape brain teaser that is easy to learn and satisfying to master. Your bright red car is stuck in a crowded six-by-six parking lot, boxed in by cars, trucks and buses. Every vehicle can only drive forward or backward, so you must plan which one to shift first. The game runs instantly in your web browser, with no app to download, no account to create and nothing to install. Play a quick level during a break, or work through the whole set from Easy to Expert. It is a friendly way to practise logic, patience and planning, whether you are a child, a student or an adult who enjoys a clever puzzle.</p>
+<h2>How to Play &amp; Controls</h2>
+<p>Your goal is to clear a path so the red hero car can drive out through the EXIT gate on the right side of the board. Touch or click a vehicle, hold it, and drag it along its lane. Horizontal vehicles move only left and right, while vertical vehicles move only up and down. No vehicle can jump over or pass through another, and you will feel a small bump when something is in the way. Once the lane ahead of the red car is open, slide it all the way to the exit. Each completed slide counts as one move, however far the vehicle travels. The move counter tracks your progress, and your best score for every level is saved in your browser. Use Undo or Restart whenever a plan goes wrong.</p>
+<h2>Key Features</h2>
+<ul>
+<li>Sixteen solver-checked levels that rise steadily from Easy to Expert, each with a target move count.</li>
+<li>Colorful two-tile cars and three-tile trucks and buses on a clear top-down asphalt lot.</li>
+<li>Undo and Restart buttons, so you can experiment freely without losing your place.</li>
+<li>Smooth dragging with touch screens, a desktop mouse or a Chromebook trackpad.</li>
+<li>Saved progress and best move counts using local browser storage.</li>
+<li>Optional sound effects with a simple on and off button.</li>
+<li>Fast loading from one lightweight file with no external images, fonts or libraries, which helps on Chromebooks and older devices.</li>
+<li>A level menu that lets you replay any stage and improve your best result.</li>
+</ul>
+<h2>Frequently Asked Questions (FAQs)</h2>
+<h3>Can I play on a school Chromebook?</h3>
+<p>The game needs only a modern web browser and no installation, so it works well on Chromebooks. School networks and device policies differ, however, so access depends on your school's rules. Please play only when it is allowed, such as during a break.</p>
+<h3>How do I solve a tricky truck jam?</h3>
+<p>Work backward from the exit. Find the vehicle blocking the red car, then ask what is stopping that vehicle from moving. Long trucks usually need the most room, so clear the spaces at one end of their lane first. If you get stuck, restart and try moving a different vehicle early.</p>
+<h3>Does it work on mobile phones?</h3>
+<p>Yes. The board resizes to fit your screen, and swiping on it moves vehicles without scrolling the page. Portrait mode gives the most comfortable view on most phones.</p>
+</article>
+<script>
+const L=[["..IDK...IDKG...AAGJJBBEEFH.CC.FH....",2],["CE....CE..HB..AAHB...FF..GG...DDDII.",3],["..EFFBHHEJJB...AAK.GG..K..CCII..DD..",4],["G.LLHHG.II.DAAC..DJJCMMM...FEEBB.FKK",5],["CC.DDDII..GG..AAB.H..EB.H..EFF......",6],["...CEEHHHCK.JBAAK.JBGGFFD.I...D.I...",7],["CF..MMCFBBBH.AA.LHGKK.LEGDJJJE.D.II.",8],["...DDD.EE...HAA.C.HBGGC..BI.C...IFFF",9],["...JCC..DJE.AADGE...DG...BBFF..HH.II",10],["...II...DD.B..GAAB..GC.BE..CFFEJJHHH",11],["...CCC..IE.HAAIEBHKJJJBDKGGG.DFFF...",12],[".....HB..FCHBAAFCKDJGGCKDJIEEED.I...",13],["HHJ...BBJ.EK..AAEK.GGGECL.DI.CL.DIFF",15],[".DDH...IIHE..FAAE..FGGE..FJ...CCJBB.",17],["J.II..J.EKKKAAEFBG...FBG.CDDDG.CHHLL",19],[".EED...HGDII.HGAAL.BB.FL.MM.FJCC.KKJ",21]];
+const $=id=>document.getElementById(id),B=$('board');
+const C=['#2e86de','#27ae60','#f39c12','#8e44ad','#16a085','#e67eb0','#f1c40f','#7f8fa6','#a0522d','#00b8d4','#8bc34a','#ff7043','#5c6bc0'];
+let save={lv:0,best:{},mute:false};
+try{Object.assign(save,JSON.parse(localStorage.getItem('parkingJam')))}catch(e){}
+const store=()=>{try{localStorage.setItem('parkingJam',JSON.stringify(save))}catch(e){}};
+let lv=Math.min(save.lv|0,L.length-1),cars=[],hist=[],moves=0,drag=null,done=false,ac;
+function beep(f,d,type){if(save.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function load(n){lv=n;save.lv=n;store();const s=L[n][0],map={};[...s].forEach((ch,i)=>{if(ch!='.')(map[ch]=map[ch]||[]).push(i)});
+B.innerHTML='';hist=[];moves=0;done=false;drag=null;$('win').style.display='none';
+cars=Object.keys(map).sort().map((k,n)=>{const p=map[k],h=p[1]-p[0]==1,c={h,len:p.length,x:p[0]%6,y:p[0]/6|0,hero:k=='A',el:document.createElement('div')};
+c.el.className='car'+(h?'':' v')+(c.hero?' hero':'');c.el.style.setProperty('--c',C[n%C.length]);c.el.innerHTML='<i></i>';
+c.el.style.width=(h?c.len:1)*100/6+'%';c.el.style.height=(h?1:c.len)*100/6+'%';B.append(c.el);c.el.onpointerdown=e=>down(e,c);place(c);return c});
+$('sel').value=n;hud()}
+function place(c){c.el.style.left=c.x*100/6+'%';c.el.style.top=c.y*100/6+'%'}
+function hud(){const best=save.best[lv];$('info').textContent=`Moves ${moves} | Target ${L[lv][1]} | Best ${best||'-'}`;$('undo').disabled=!hist.length||done}
+const hit=(x,y,me)=>cars.some(c=>c!=me&&x>=c.x&&x<c.x+(c.h?c.len:1)&&y>=c.y&&y<c.y+(c.h?1:c.len));
+function down(e,c){if(done||drag||e.button>0)return;e.preventDefault();c.el.setPointerCapture(e.pointerId);
+const a=c.h?'x':'y',start=c[a];let min=start,max=start;const free=p=>c.h?!hit(p,c.y,c):!hit(c.x,p,c);
+while(min>0&&free(min-1))min--;while(max+c.len<6&&free(max+c.len))max++;
+drag={c,a,start,min,max,pos:start,id:e.pointerId,from:c.h?e.clientX:e.clientY,bumped:false};c.el.classList.add('drag')}
+B.onpointermove=e=>{if(!drag||e.pointerId!=drag.id)return;const d=drag,c=d.c,raw=d.start+((c.h?e.clientX:e.clientY)-d.from)/(B.clientWidth/6);
+d.pos=Math.max(d.min,Math.min(d.max,raw));const over=Math.abs(raw-d.pos)>.2;
+if(over&&!d.bumped){c.el.classList.add('bump');beep(70,.1,'square');navigator.vibrate&&navigator.vibrate(15)}
+if(!over)c.el.classList.remove('bump');d.bumped=over;c[d.a]=d.pos;place(c)};
+function up(e){if(!drag||e.pointerId!=drag.id)return;const{c,a,start,pos}=drag;drag=null;c.el.classList.remove('drag','bump');
+c[a]=Math.round(pos);place(c);if(c[a]==start)return;hist.push([c,a,start]);moves++;beep(130,.18);if(c.hero&&c.x==4)win();hud()}
+B.onpointerup=B.onpointercancel=up;
+function win(){done=true;const cur=lv;save.best[cur]=Math.min(moves,save.best[cur]||999);save.lv=Math.min(cur+1,L.length-1);store();
+const h=cars.find(c=>c.hero);setTimeout(()=>{h.el.classList.add('out');h.el.style.left='125%';beep(220,.6)},130);
+setTimeout(()=>{if(lv!=cur||!done)return;const last=cur==L.length-1;$('res').textContent=`You used ${moves} moves (target ${L[cur][1]}).`+(last?' You finished every level!':'');$('next').textContent=last?'Play from level 1':'Next Level';$('win').style.display='grid';[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle'),i*120));$('next').focus()},750)}
+L.forEach((l,i)=>$('sel').add(new Option(`Level ${i+1} (${i<4?'Easy':i<8?'Medium':i<12?'Hard':'Expert'})`,i)));
+$('sel').onchange=e=>load(+e.target.value);
+$('restart').onclick=()=>load(lv);
+$('next').onclick=()=>load((lv+1)%L.length);
+$('undo').onclick=()=>{if(done||drag||!hist.length)return;const[c,a,p]=hist.pop();c[a]=p;place(c);moves--;hud()};
+const label=()=>$('mute').textContent='Sound: '+(save.mute?'off':'on');
+$('mute').onclick=()=>{save.mute=!save.mute;store();label()};
+label();load(lv);
+</script>
+</body>
+</html>
