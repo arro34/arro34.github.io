@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highway Nitro Car Racer 3D Online Free - Traffic Racing Game</title>
+<meta name="description" content="Play Highway Nitro Car Racer 3D online free in your browser! Overtake highway traffic with blue nitro boost, rain graphics, and steering wheel controls. No download needed.">
+<meta name="keywords" content="3d highway car racing game online free, nitro traffic racer browser game no download, realistic 3d car driving game chromebook, steering wheel car racing game online">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c1424;color:#dbe4f3;font:16px/1.7 system-ui,sans-serif}
+#game{position:relative;height:92vh;height:92svh;min-height:320px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+.hud{position:absolute;display:flex;gap:6px;top:8px;font-weight:700;font-size:13px}
+.hud>*{background:#08101ecc;border:1px solid #ffffff33;border-radius:10px;padding:6px 10px;color:#fff;font:inherit}
+#tl{left:8px;flex-wrap:wrap;max-width:45%}#tr{right:8px;flex-wrap:wrap;justify-content:flex-end;max-width:54%}
+#spd{position:absolute;left:50%;top:84px;transform:translateX(-50%);font:italic 800 30px system-ui;text-shadow:0 0 12px #000;text-align:center;white-space:nowrap}
+#wheel{position:absolute;left:12px;bottom:16px;width:min(38vw,160px);aspect-ratio:1;filter:drop-shadow(0 6px 8px #000a)}
+#pedals{position:absolute;right:10px;bottom:14px;display:flex;gap:8px;align-items:flex-end}
+.ped{width:min(16vw,70px);border:3px solid #d8dde3;border-radius:14px;color:#111;font-weight:800;box-shadow:0 6px 10px #000a;background:radial-gradient(circle,#222 3px,#eee 4px,#0000 5px) 0 0/20px 22px,repeating-linear-gradient(90deg,#aab1b9 0 1px,#d9dde2 1px 3px,#8d949d 3px 4px);touch-action:none}
+#brk{height:82px}#gas{height:128px}
+#nit{position:absolute;right:14px;bottom:154px;width:78px;height:78px;border-radius:50%;border:4px solid #35c8ff;color:#fff;font-weight:800;background:conic-gradient(#0877ff var(--n,100%),#101a2e 0)}
+.on{filter:brightness(1.8)}
+#fx{position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(#0000 0 3deg,#bfe6ff55 3.3deg,#0000 3.8deg 7deg);-webkit-mask:radial-gradient(#0000 30%,#000 75%);mask:radial-gradient(#0000 30%,#000 75%)}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#08101ebb;text-align:center;padding:20px;z-index:2}
+#menu h1{font:italic 900 clamp(26px,7vw,52px)/1.1 system-ui}
+#go{font:800 20px system-ui;padding:14px 40px;border:0;border-radius:40px;background:#e11d2e;color:#fff}
+article{max-width:70ch;margin:auto;padding:28px 18px 50px}
+h2{margin:24px 0 8px;line-height:1.3;color:#ffc766}h3{margin-top:14px}ul{padding-left:20px}
+#prog{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:min(70%,320px);text-align:center;font:700 13px/22px system-ui;color:#fff;border-radius:12px;border:1px solid #fff6;white-space:nowrap;background:linear-gradient(90deg,#16863a var(--p,0%),#08101ecc 0)}#spd{top:112px!important}
+#gps{position:absolute;left:8px;top:8px;border-radius:14px;border:1px solid #fff6;background:#08101ed9;pointer-events:none}#prog{left:auto!important;right:8px;transform:none!important;top:52px!important;width:auto!important;padding:0 10px}#spd{left:auto!important;right:8px;transform:none!important;top:82px!important;font-size:24px!important}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main id="game">
+<div id="fx"></div>
+<canvas id="gps" width="130" height="130" aria-label="GPS map"></canvas>
+<div class="hud" id="tr"><button id="pause">⏸</button><button id="cam">🎥 View</button><button id="mute">🔊</button></div>
+<div id="prog"></div>
+<div id="spd">0 km/h</div>
+<div id="wheel" role="slider" aria-label="Steering wheel"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="#161616" stroke-width="12"/><circle cx="50" cy="50" r="43" fill="none" stroke="#777" stroke-dasharray="1 3"/><path d="M10 45Q50 36 90 45L88 57Q66 56 59 66L55 91H45L41 66Q34 56 12 57Z" fill="#b9c0c8"/><circle cx="50" cy="53" r="13" fill="#b90f1c" stroke="#222" stroke-width="3"/><path d="M46 3H54V15H46Z" fill="#e11d2e"/></svg></div>
+<button id="nit">NITRO</button>
+<div id="pedals"><button class="ped" id="brk">BRAKE</button><button class="ped" id="gas">GAS</button></div>
+<div id="menu"><h1>Highway Nitro Car Racer 3D</h1><p id="msg">Drive 600 KM before the timer runs out.</p><button id="go">Loading…</button></div>
+</main>
+
+<article>
+<h2>About Highway Nitro Car Racer 3D</h2>
+<p>Highway Nitro Car Racer 3D is a fast traffic racing game that runs right inside your web browser. You take the wheel of a sleek red sports car and charge along a rainy mountain highway, weaving between green, yellow and blue racers. Golden horizon light cuts through cool blue mist, rocky canyon walls rush past, and the glossy asphalt mirrors your glowing tail lights. Hit the nitro button and twin blue flames roar from the exhausts while speed lines streak across the screen. There is nothing to install and no account to create. Open the page, press start and see how far you can drive. Every clean overtake counts toward your goal, so bold and careful driving pays off on each run.</p>
+<h2>How to Play &amp; Controls</h2>
+<p>Press Start Race, then hold the gas pedal at the bottom right to build speed. Drag the steering wheel at the bottom left to the left or right to change lanes, and let go to straighten it. Tap and hold the brake pedal when traffic closes in. Press and hold the round nitro button for a burst of extra speed; the blue ring shows how much boost remains, and it slowly refills when you release it. On a laptop, desktop or Chromebook, use W or the Up arrow to accelerate, S or the Down arrow to brake, A and D or the Left and Right arrows to steer, and the Spacebar for nitro. The View button changes the camera, Pause freezes the race, and the speaker button mutes all sound.</p>
+<h2>Key Features</h2>
+<ul>
+<li>Real-time 3D road reflections on a wet, glossy highway that picks up car lights and sky colour.</li>
+<li>Bloom lighting that makes tail lights, headlights and blue nitro flames glow brightly.</li>
+<li>Animated rain, warm golden horizon fog, subtle skid marks and speed blur lines.</li>
+<li>A traffic overtaking mission with a live counter and a target of 20 cars.</li>
+<li>A race timer, speed readout and distance in kilometres.</li>
+<li>Three camera angles: chase view, high view and close bumper view.</li>
+<li>Touch steering wheel and pedals for phones and tablets, with full keyboard support for desktop computers and Chromebooks.</li>
+<li>Engine, rain, nitro and crash sounds generated live in the browser, with a mute button.</li>
+</ul>
+<h2>Frequently Asked Questions (FAQs)</h2>
+<h3>How do I activate the nitro boost?</h3>
+<p>Hold the round Nitro button on screen, or hold the Spacebar on a keyboard. Your car accelerates hard while blue flames fire from the exhausts. Boost drains as you use it and recharges over time, so save it for open stretches of road.</p>
+<h3>Can I play on a school Chromebook without downloading?</h3>
+<p>Yes, the game runs in the Chrome browser with no download or installation. It needs an internet connection to load the 3D library, and some school networks block games, so please follow your school's rules.</p>
+<h3>Does the game work on mobile phones?</h3>
+<p>Yes. It is designed for touch screens, and you can steer and accelerate at the same time with two thumbs. Turning your phone sideways gives a wider view of the highway.</p>
+</article>
+
+<script type="module">
+import * as T from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const bend={value:0};
+T.Material.prototype.onBeforeCompile=function(sh){if(!sh.vertexShader.includes('#include <project_vertex>'))return;sh.uniforms.bend=bend;
+sh.vertexShader='uniform float bend;\n'+sh.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=vec4(transformed,1.);
+#ifdef USE_INSTANCING
+mvPosition=instanceMatrix*mvPosition;
+#endif
+vec4 bw=modelMatrix*mvPosition;bw.x+=bend*bw.z*bw.z;mvPosition=viewMatrix*bw;gl_Position=projectionMatrix*mvPosition;`)};
+const $=id=>document.getElementById(id), box=$('game'), rnd=(a,b)=>a+Math.random()*(b-a);
+const R=new T.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.9;
+box.prepend(R.domElement);
+const S=new T.Scene(), C=new T.PerspectiveCamera(65,1,.1,600);
+S.background=new T.Color(0xc7b58a);
+S.fog=new T.FogExp2(0xc7b58a,.008);
+S.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment()).texture;
+const hemi=new T.HemisphereLight(0x9cc8ff,0x4a3a28,1);S.add(hemi);
+const sun=new T.DirectionalLight(0xffb45a,2);sun.position.set(-20,18,-60);S.add(sun);
+const comp=new EffectComposer(R);
+comp.addPass(new RenderPass(S,C));
+comp.addPass(new UnrealBloomPass(new T.Vector2(512,512),.08,.2,.97));
+comp.addPass(new OutputPass());
+comp.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},
+vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`uniform sampler2D tDiffuse;varying vec2 u;void main(){vec3 c=texture2D(tDiffuse,u).rgb;float l=dot(c,vec3(.3,.6,.1));
+c*=mix(vec3(.97,1.,1.03),vec3(1.02,1.,.98),smoothstep(.1,.7,l));c=mix(vec3(l),c,1.12);
+c*=1.-.45*pow(distance(u,vec2(.5)),2.);gl_FragColor=vec4(c,1.);}`}));
+const std=(color,o={})=>new T.MeshStandardMaterial({color,roughness:.6,...o});
+const glow=(c,i=3)=>std(0,{emissive:c,emissiveIntensity:i});
+function mesh(g,m,x=0,y=0,z=0,p=S){const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o}
+const cube=(w,h,d)=>new T.BoxGeometry(w,h,d);
+
+/* Procedural asphalt: colour map and roughness map */
+function tex(rough){
+  const c=document.createElement('canvas');c.width=512;c.height=1024;
+  const g=c.getContext('2d');
+  g.fillStyle=rough?'#777':'#272b33';g.fillRect(0,0,512,1024);
+  for(let i=0;i<14000;i++){const v=rnd(rough?40:25,rough?190:75)|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(rnd(0,512),rnd(0,1024),2,2)}
+  if(rough){g.fillStyle='#222';for(let i=0;i<14;i++){g.beginPath();g.ellipse(rnd(0,512),rnd(60,960),rnd(15,50),rnd(20,60),0,0,7);g.fill()}}
+  else{
+    g.fillStyle='#e9e9e0';
+    for(const x of[128,384])for(let y=0;y<1024;y+=256)g.fillRect(x-3,y,6,128);
+    g.fillRect(8,0,7,1024);g.fillRect(497,0,7,1024);
+    g.fillStyle='#ffc233';g.fillRect(251,0,4,1024);g.fillRect(259,0,4,1024);
+    g.fillStyle='#0006';for(const x of[60,92,310,342])g.fillRect(x,rnd(0,500),7,rnd(150,400));
+  }
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,12.5);t.anisotropy=8;
+  if(!rough)t.colorSpace=T.SRGBColorSpace;
+  return t;
+}
+const map=tex(false), rmap=tex(true), bmap=tex(true);
+const flat=o=>{o.rotation.x=-Math.PI/2;return o};
+/* Real planar mirror under a slightly see-through wet road */
+const mirror=new Reflector(new T.PlaneGeometry(16,400,1,200),{textureWidth:512,textureHeight:512,color:0x666666});
+mirror.material.uniforms.bend=bend;
+mirror.material.vertexShader='uniform float bend;\n'+mirror.material.vertexShader.replace(/vec4\(\s*position,\s*1\.0\s*\)/g,'vec4(q,1.0)').replace(/void main\(\)\s*\{/,'void main(){vec3 q=position;float wz=-170.-position.y;q.x+=bend*wz*wz;');
+flat(mirror).position.set(0,-.02,-170);S.add(mirror);
+flat(mesh(new T.PlaneGeometry(16,400,1,200),std(0xffffff,{map,roughnessMap:rmap,bumpMap:bmap,bumpScale:1.5,roughness:.8,metalness:.1,transparent:true,opacity:.9}),0,0,-170));
+function grassTex(rough){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle=rough?'#bbb':'#3f7a2a';g.fillRect(0,0,256,256);
+  for(let i=0;i<9000;i++){const a=rnd(0,256),b=rnd(0,256),l=rnd(20,60)|0;g.strokeStyle=rough?`hsl(0,0%,${l+30}%)`:`hsl(${rnd(75,125)},55%,${l*.8}%)`;g.beginPath();g.moveTo(a,b);g.lineTo(a+rnd(-2,2),b-rnd(3,8));g.stroke()}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(8,75);if(!rough)t.colorSpace=T.SRGBColorSpace;return t;
+}
+const gm=grassTex(false),gr=grassTex(true), grass=std(0xffffff,{map:gm,roughnessMap:gr,bumpMap:gr,bumpScale:3,roughness:1});
+const W2=Math.PI*2/100;
+const height=(x,z)=>{const k=T.MathUtils.smoothstep(Math.abs(x),11,48);return k*(13+5*Math.sin(z*W2+x*.11)+3*Math.sin(z*W2*3-x*.2))-.06};
+const hills=[-1,1].map(side=>{const g=new T.PlaneGeometry(64,600,32,150);g.rotateX(-Math.PI/2);const a=g.attributes.position;
+  for(let i=0;i<a.count;i++){const x=side*40+a.getX(i);a.setY(i,height(x,a.getZ(i)-200))}
+  g.computeVertexNormals();return mesh(g,grass,side*40,0,-200)});
+const scenery=[];
+const leaf=[0x1f5c2e,0x2f6f2a,0x477f2c].map(c=>std(c,{roughness:1})), pine=new T.ConeGeometry(1.6,3,9), bush=new T.IcosahedronGeometry(1,1), trunk=new T.CylinderGeometry(.2,.3,1.4,7), bark=std(0x4a3020);
+for(let i=0;i<90;i++){
+  const x=(i%2?1:-1)*rnd(11,34), z=20-i*400/90, y=height(x,z);
+  if(i%3){const g=new T.Group();g.position.set(x,y,z);mesh(trunk,bark,0,.6,0,g);for(let j=0;j<3;j++){const c=mesh(pine,leaf[i%3],0,2+j*1.2,0,g);c.scale.setScalar(1-j*.22)}S.add(g);scenery.push(g)}
+  const bx=(i%2?-1:1)*rnd(9.6,15), b=mesh(bush,leaf[(i+1)%3],bx,height(bx,z)+.3,z);b.scale.set(rnd(.6,1.3),rnd(.4,.9),rnd(.6,1.2));scenery.push(b);
+}
+const set0=scenery.slice();
+/* W-beam guardrails and curved street lamps */
+const steel=std(0xc5ced8,{metalness:.95,roughness:.3});
+const beam=new T.Shape();[[0,0],[.14,.08],[.02,.18],[.14,.28],[0,.36],[-.05,.36],[.07,.28],[-.05,.18],[.07,.08],[-.05,0]].forEach((p,i)=>i?beam.lineTo(...p):beam.moveTo(...p));
+const rail=new T.ExtrudeGeometry(beam,{depth:10,steps:4,bevelEnabled:false});
+const JZ=[[-60,1],[-160,-1],[-260,1],[-360,-1]];
+for(let z=20;z>-380;z-=10)for(const s of[-1,1])if(!JZ.some(([j,k])=>k==s&&z<j&&z+10>j-30))scenery.push(mesh(rail,steel,s*8.6,.6,z));
+const post=new T.CylinderGeometry(.08,.08,1,8), pole=new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(0,0,0),new T.Vector3(0,6.5,0),new T.Vector3(-2,6,0)),16,.09,8), bulb=new T.SphereGeometry(.28,12,8);
+for(let i=0;i<50;i++)for(const s of[-1,1]){
+  const z=20-i*8;scenery.push(mesh(post,steel,s*8.75,.5,z));
+  if(i%5==0){const g=new T.Group();g.position.set(s*8.9,0,z);g.scale.x=s;mesh(pole,steel,0,0,0,g);mesh(bulb,glow(0xffb347,.7),-2,5.9,0,g).scale.y=.6;S.add(g);scenery.push(g)}
+}
+const mts=[];
+for(let i=0;i<14;i++){const m=mesh(new T.SphereGeometry(1,24,12),std(0x3d6b45,{roughness:1}),(i%2?1:-1)*rnd(55,160),0,rnd(-430,-300));m.scale.set(rnd(40,70),rnd(25,55),30);mts.push(m)}
+
+function car(color,player){
+  const g=new T.Group(), paint=new T.MeshPhysicalMaterial({color,metalness:.65,roughness:.3,clearcoat:1,clearcoatRoughness:.05}), dark=std(0x08121f,{metalness:.9,roughness:.05,transparent:true,opacity:.88}), tyre=std(0x0d0d0d,{roughness:.9}), alloy=std(0xd5d9de,{metalness:1,roughness:.2});
+  const side=(draw,w,m,b)=>{const s=new T.Shape();draw(s);const geo=new T.ExtrudeGeometry(s,{depth:w,bevelSize:b,bevelThickness:b*1.5,bevelSegments:6,curveSegments:24});geo.translate(0,0,-w/2);geo.rotateY(Math.PI/2);return mesh(geo,m,0,0,0,g)};
+  side(s=>{s.moveTo(-2,.4);s.lineTo(2,.38);s.quadraticCurveTo(2.3,.55,1.95,.68);s.quadraticCurveTo(1.3,.95,.6,.92);s.lineTo(-1.5,1.02);s.quadraticCurveTo(-2.25,1.05,-2,.4)},1.5,paint,.14);
+  side(s=>{s.moveTo(-1.35,.98);s.quadraticCurveTo(-.55,1.6,.05,1.45);s.quadraticCurveTo(.55,1.3,1,.92)},1.15,dark,.09);
+  side(s=>{s.moveTo(-.75,1.4);s.quadraticCurveTo(-.3,1.57,.15,1.43);s.quadraticCurveTo(-.3,1.49,-.75,1.4)},1,paint,.05);
+  const tg=new T.TorusGeometry(.29,.13,12,24), rim=new T.CylinderGeometry(.2,.2,.24,20), spoke=cube(.27,.36,.06), arch=new T.TorusGeometry(.46,.11,10,20,Math.PI);
+  tg.rotateY(Math.PI/2);rim.rotateZ(Math.PI/2);arch.rotateY(Math.PI/2);
+  for(const x of[-.95,.95])for(const z of[-1.35,1.35]){
+    mesh(tg,tyre,x,.42,z,g);mesh(rim,dark,x,.42,z,g);mesh(arch,paint,x*.96,.45,z,g);
+    for(let a=0;a<3;a++)mesh(spoke,alloy,x,.42,z,g).rotation.x=a*Math.PI/3;
+  }
+  const lamp=new T.CapsuleGeometry(.06,.36,4,8);lamp.rotateZ(Math.PI/2);
+  for(const x of[-.55,.55]){mesh(lamp,glow(0xff1020,4),x,.82,2.3,g);mesh(lamp,glow(0xfff2cc),x,.62,-2.3,g)}
+  for(const x of[-.98,.98]){const m=mesh(new T.SphereGeometry(.14,12,8),paint,x,1.08,-.65,g);m.scale.set(1.3,.7,.8);mesh(cube(.22,.05,.08),dark,x*.86,1.02,-.65,g)}
+  if(player){
+    mesh(cube(1.9,.08,.42),paint,0,1.35,1.95,g);
+    g.userData.flames=[];
+    for(const x of[-.6,.6]){
+      mesh(cube(.1,.35,.15),dark,x,1.15,1.95,g);
+      const p=mesh(new T.CylinderGeometry(.13,.13,.25,12),std(0x999999,{metalness:1}),x,.45,2.25,g);p.rotation.x=Math.PI/2;
+      const geo=new T.ConeGeometry(.17,1.6,12);geo.rotateX(Math.PI/2);geo.translate(0,0,.8);
+      g.userData.flames.push(mesh(geo,new T.MeshBasicMaterial({color:new T.Color(.2,1.2,5),transparent:true,opacity:.85,blending:T.AdditiveBlending}),x,.45,2.35,g));
+    }
+  }
+  S.add(g);return g;
+}
+const sets=[set0,[],[],[]];
+const prop=(k,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);S.add(g);scenery.push(g);sets[k].push(g);return g};
+const green=std(0x2f7d3a), red=std(0xa4482a,{flatShading:true,roughness:1}), cyl=new T.CylinderGeometry(.35,.4,1,10), ball=new T.IcosahedronGeometry(1,0);
+const win=document.createElement('canvas');win.width=win.height=64;{const g=win.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,64,64);for(let a=4;a<64;a+=10)for(let b=4;b<64;b+=10){g.fillStyle=Math.random()<.5?'#ffd98a':'#152033';g.fillRect(a,b,5,6)}}
+const wt=new T.CanvasTexture(win), city=std(0x1a2236,{emissive:0xffffff,emissiveMap:wt,emissiveIntensity:.8});
+const trunkGeo=new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(),new T.Vector3(0,3,0),new T.Vector3(1,5.5,0)),10,.22,7);
+for(let i=0;i<60;i++){const s=i%2?1:-1, z=20-i*400/60;
+  let x=s*rnd(11,28), g=prop(1,x,height(x,z)*.45,z), h=rnd(2,4);
+  mesh(cyl,green,0,h/2,0,g).scale.y=h;for(const a of[-1,1]){mesh(cube(.8,.3,.3),green,a*.6,h*.55,0,g);mesh(cube(.3,1.1,.3),green,a*.95,h*.55+.5,0,g)}
+  if(i%3==0){x=s*rnd(32,48);mesh(ball,red,0,4,0,prop(1,x,height(x,z)*.45,z)).scale.set(rnd(5,8),rnd(8,16),8)}
+  x=s>0?rnd(9.4,10.4):-rnd(10,26);g=prop(2,x,s>0?0:height(x,z),z);mesh(trunkGeo,bark,0,0,0,g);
+  for(let j=0;j<6;j++){const l=new T.Group();l.position.set(1,5.5,0);l.rotation.y=j*1.05;g.add(l);const f=mesh(ball,leaf[j%3],1.2,-.2,0,l);f.scale.set(1.5,.12,.4);f.rotation.z=-.35}
+  const H=rnd(8,32);mesh(cube(7,H,7),city,0,H/2,0,prop(3,s*rnd(18,42),0,z));
+}
+const jn=JZ.map(([z0,side],n)=>{
+  const g=new T.Group();g.position.set(0,.03,z0);S.add(g);
+  const roads=new T.Group();g.add(roads);
+  for(const [w,c,lift] of[[6,0x2b2f36,0],[.2,0xe9e9e0,.03]]){const geo=new T.PlaneGeometry(1,1,1,40),a=geo.attributes.position;
+    for(let i=0;i<a.count;i++){const u=a.getY(i)+.5,px=side*(6+50*u*u)+a.getX(i)*w;a.setXYZ(i,px,height(px,z0-60*u)+lift,-60*u)}
+    geo.computeVertexNormals();mesh(geo,std(c,{side:2}),0,0,0,roads)}
+  const c=car([0x1565e0,0xf2b705,0xeeeeee,0x14a84b][n]);g.add(c);c.userData.u=n*.23;
+  for(const o of scenery){const u=(z0-o.position.z)/60;if(o.geometry!==rail&&u>-.1&&u<1.1&&Math.abs(o.position.x-side*(6+50*u*u))<5)S.remove(o)}
+  g.userData={side,z0,car:c,roads,dir:n%2?-1:1,lim:90};return g});
+scenery.push(...jn);
+scenery.forEach(o=>o.userData.z=o.position.z);
+const sea=flat(mesh(new T.PlaneGeometry(300,600,30,150),std(0x1d6f99,{metalness:.7,roughness:.25}),159.5,-.08,-200));
+const star=new Float32Array(1500);for(let i=0;i<500;i++)star.set([rnd(-300,300),rnd(20,220),-420],i*3);
+const stg=new T.BufferGeometry();stg.setAttribute('position',new T.BufferAttribute(star,3));
+const stm=new T.PointsMaterial({color:0xffffff,size:1.6,fog:false});stm.onBeforeCompile=()=>{};const stars=new T.Points(stg,stm);S.add(stars);
+const TH=[ // sky top, horizon, ground hsl, hill scale, curve, traffic speed, sky light, sun
+ ['#2f7fe0','#bfe0f5',[100,55,30],1,.00025,[16,27],1,2],
+ ['#4d8fd0','#d5c7a6',[34,62,55],.45,.0007,[20,30],1,2.2],
+ ['#4b3d7a','#d9a088',[85,35,34],.7,.0004,[26,36],.8,1.6],
+ ['#030718','#1b2647',[220,15,16],.001,.0003,[32,44],.45,.35]];
+function sky(a,b){const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d'),l=g.createLinearGradient(0,0,0,150);l.addColorStop(0,a);l.addColorStop(1,b);g.fillStyle=l;g.fillRect(0,0,2,256);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function ground(h,sa,li){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=`hsl(${h},${sa}%,${li}%)`;g.fillRect(0,0,256,256);
+  for(let i=0;i<7000;i++){g.fillStyle=`hsl(${h+rnd(-12,12)},${sa}%,${li+rnd(-12,12)}%)`;g.fillRect(rnd(0,256),rnd(0,256),2,4)}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(8,75);t.colorSpace=T.SRGBColorSpace;return t}
+let theme=TH[0],k0=0,level=1,won=false;
+const goal=()=>10000,KM=.06,LIMIT=270;
+function apply(k=0){k0=k;theme=TH[k0];const [a,b,g,h,,,hl,sl]=theme;
+  S.background=sky(a,b);S.fog.color.set(b);S.fog.density=.0035;hemi.intensity=hl;sun.intensity=sl*.6;
+  grass.map.dispose();grass.map=ground(...g);
+  hills.forEach((m,i)=>{m.scale.y=h;m.visible=!(k0==2&&i==1)});
+  jn.forEach(j=>j.userData.roads.scale.y=k0==2&&j.userData.side>0?.001:h);
+  sets.forEach((set,i)=>set.forEach(o=>o.visible=i==k0));
+  mts.forEach(m=>m.visible=k0==0);sea.visible=k0==2;stars.visible=k0==3}
+
+const chk=document.createElement('canvas');chk.width=256;chk.height=32;{const g=chk.getContext('2d');for(let a=0;a<16;a++)for(let b=0;b<2;b++){g.fillStyle=(a+b)%2?'#111':'#fff';g.fillRect(a*16,b*16,16,16)}}
+const cm=std(0xffffff,{map:new T.CanvasTexture(chk)}), finish=new T.Group();S.add(finish);
+mesh(cube(17.6,2,.3),cm,0,7,0,finish);mesh(cube(16,.02,3),cm,0,.02,0,finish);
+for(const a of[-8.6,8.6])mesh(cube(.5,8,.5),steel,a,4,0,finish);
+
+/* Sports cockpit, relative to the driver's eye */
+const cab=new T.Group();S.add(cab);
+const cf=document.createElement('canvas');cf.width=cf.height=32;{const g=cf.getContext('2d');g.fillStyle='#14161a';g.fillRect(0,0,32,32);g.fillStyle='#2b2f36';g.fillRect(0,0,16,16);g.fillRect(16,16,16,16)}
+const ct=new T.CanvasTexture(cf);ct.wrapS=ct.wrapT=T.RepeatWrapping;ct.repeat.set(24,24);ct.colorSpace=T.SRGBColorSpace;
+const carbon=std(0xffffff,{map:ct,roughness:.4,metalness:.4}), leather=std(0x17181c,{roughness:.75}), redM=new T.MeshPhysicalMaterial({color:0xc40f1c,metalness:.6,roughness:.3,clearcoat:1});
+const V=(x,y,z)=>new T.Vector3(x,y,z), tube=(a,b,c,r,m,pa=cab)=>mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(V(...a),V(...b),V(...c)),32,r,10),m,0,0,0,pa);
+mesh(new T.SphereGeometry(1,32,16),redM,.35,-.7,-2.1,cab).scale.set(.85,.19,1.4);
+const ds=new T.Shape();ds.moveTo(-1.3,-.95);ds.lineTo(-1.3,-.52);ds.quadraticCurveTo(0,-.4,1.3,-.52);ds.lineTo(1.3,-.95);
+mesh(new T.ShapeGeometry(ds,32),carbon,0,0,-.88,cab);
+tube([-1.3,-.52,-.87],[0,-.4,-.87],[1.3,-.52,-.87],.028,leather);tube([-1.3,-.57,-.85],[0,-.46,-.85],[1.3,-.57,-.85],.004,glow(0xe11d2e,1));
+for(const a of[-1,1]){tube([a*.92,-.5,-.9],[a*.86,.1,-.8],[a*.66,.52,-.65],.016,leather);
+  const m=mesh(new T.SphereGeometry(.07,20,12),redM,a*.8,-.33,-.86,cab);m.scale.set(1.5,.75,.5);
+  mesh(new T.CircleGeometry(.055,24),std(0xbcd8f0,{metalness:1,roughness:.05}),a*.8,-.33,-.82,cab).scale.x=1.5}
+tube([-.66,.52,-.65],[0,.58,-.68],[.66,.52,-.65],.025,leather);
+const dc=document.createElement('canvas');dc.width=256;dc.height=96;const dg=dc.getContext('2d'),dt2=new T.CanvasTexture(dc);dt2.colorSpace=T.SRGBColorSpace;
+mesh(new T.PlaneGeometry(.26,.0975),new T.MeshBasicMaterial({map:dt2}),0,-.45,-.82,cab);
+const hold3=new T.Group(), sw=new T.Group();hold3.position.set(0,-.53,-.7);cab.add(hold3);hold3.add(sw);
+mesh(new T.TorusGeometry(.155,.02,16,48,Math.PI*1.6),leather,0,0,0,sw).rotation.z=-Math.PI*.3;
+tube([-.091,-.125,0],[0,-.13,0],[.091,-.125,0],.02,leather,sw);
+for(const e of[[-.15,.01],[.15,.01],[0,-.125]])tube([0,0,0],[e[0]/2,e[1]/2,.02],[e[0],e[1],0],.011,steel,sw);
+mesh(new T.SphereGeometry(.045,20,12),leather,0,0,0,sw).scale.z=.5;
+mesh(new T.TorusGeometry(.028,.005,8,24),redM,0,0,.028,sw);mesh(cube(.014,.035,.03),redM,0,.155,0,sw);
+
+const me=car(0xd30f1f,true), lanes=[-6,-2,2,6];
+const traffic=[0x14a84b,0xf2b705,0x1565e0,0x14a84b,0xf2b705,0x1565e0,0x14a84b].map(c=>car(c));
+const place=(o,z)=>{o.position.set(lanes[rnd(0,4)|0],o.position.y,z);o.userData.passed=false};
+
+let v,x,d,t,n,passed,hit,shake,view=0,run=false,started=false,muted=false,steer=0,wa=0,drag=null;
+const key={}, held={};
+function reset(){apply(0);won=false;bend.value=0;map.offset.y=rmap.offset.y=bmap.offset.y=0;scenery.forEach(o=>o.position.z=o.userData.z);hills.forEach(h=>h.position.z=-200);finish.visible=false;v=0;x=2;d=t=passed=hit=shake=0;n=1;
+  traffic.forEach((c,i)=>{place(c,-45-i*35);c.userData.v=rnd(...theme[5])});}
+
+/* Sound */
+let A,master,eng,engG,nitG,noise;
+function audio(){
+  if(A)return A.resume();
+  A=new (window.AudioContext||window.webkitAudioContext)();
+  master=A.createGain();master.connect(A.destination);
+  noise=A.createBuffer(1,A.sampleRate*2,A.sampleRate);
+  const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+  const loop=(type,f,vol)=>{const s=A.createBufferSource(),q=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;s.loop=true;q.type=type;q.frequency.value=f;g.gain.value=vol;s.connect(q).connect(g).connect(master);s.start();return g};
+  nitG=loop('bandpass',900,0);
+  eng=A.createOscillator();eng.type='sawtooth';engG=A.createGain();engG.gain.value=.08;
+  const lp=A.createBiquadFilter();lp.frequency.value=420;eng.connect(lp).connect(engG).connect(master);eng.start();
+}
+function crash(){const s=A.createBufferSource(),g=A.createGain();s.buffer=noise;g.gain.setValueAtTime(.8,A.currentTime);g.gain.exponentialRampToValueAtTime(.01,A.currentTime+.7);s.connect(g).connect(master);s.start();s.stop(A.currentTime+.7)}
+
+/* Input */
+function hold(id,name){const e=$(id),set=on=>{held[name]=on;e.classList.toggle('on',on)};
+  e.onpointerdown=ev=>{e.setPointerCapture(ev.pointerId);set(true)};
+  e.onpointerup=e.onpointercancel=e.onlostpointercapture=()=>set(false);e.oncontextmenu=ev=>ev.preventDefault()}
+hold('gas','gas');hold('brk','brk');hold('nit','nit');
+const W=$('wheel');
+W.onpointerdown=e=>{W.setPointerCapture(e.pointerId);drag={x:e.clientX,a:wa}};
+W.onpointermove=e=>{if(drag)wa=Math.max(-120,Math.min(120,drag.a+(e.clientX-drag.x)*1.8))};
+W.onpointerup=W.onpointercancel=()=>drag=null;
+const used=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD'];
+addEventListener('keydown',e=>{if(used.includes(e.code)&&run&&scrollY<box.clientHeight/2){e.preventDefault();key[e.code]=true}if(e.code==='KeyP'||e.code==='Escape')pause()});
+addEventListener('keyup',e=>key[e.code]=false);
+function menu(text,btn,title='Highway Nitro Car Racer 3D'){run=false;document.querySelector('#menu h1').textContent=title;$('msg').textContent=text;$('go').textContent=btn;$('menu').style.display='flex';if(A)A.suspend()}
+function pause(){if(run)menu('Race paused','Resume')}
+$('go').textContent='Start Drive';
+$('go').onclick=e=>{audio();if(won)started=false;if(!started){reset();started=true}run=true;$('menu').style.display='none';e.target.blur()};
+$('pause').onclick=pause;
+$('cam').onclick=e=>{view=(view+1)%3;e.target.blur()};
+$('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊';if(master)master.gain.value=muted?0:1;e.target.blur()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+function resize(){const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h);comp.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();reset();
+
+const G=$('gps').getContext('2d');
+function gps(){const X=(a,z)=>65+(a+bend.value*z*z*.5)*1.1, Z=z=>102+z*.3;
+  G.clearRect(0,0,130,130);G.lineCap=G.lineJoin='round';
+  const line=(pts,c,w)=>{G.strokeStyle=c;G.lineWidth=w;G.beginPath();pts.forEach((p,i)=>G[i?'lineTo':'moveTo'](X(...p),Z(p[1])));G.stroke()};
+  const dot=(a,z,c)=>{G.fillStyle=c;G.beginPath();G.arc(X(a,z),Z(z),2.5,0,7);G.fill()};
+  const main=[...Array(24)].map((_,i)=>[0,80-i*18]);
+  for(const j of jn){const u=j.userData,z=j.position.z;line([0,.2,.4,.6,.8,1].map(k=>[u.side*(6+50*k*k),z-60*k]),'#8793a8',4);dot(u.car.position.x,z+u.car.position.z,'#ffd23f')}
+  line(main,'#8793a8',11);line(main.filter(p=>p[1]<=0),'#22d3ee',3);
+  traffic.forEach(c=>dot(c.position.x,c.position.z,'#ff5a5a'));
+  G.fillStyle='#fff';G.beginPath();G.moveTo(X(x,0),Z(0)-8);G.lineTo(X(x,0)+6,Z(0)+6);G.lineTo(X(x,0),Z(0)+2);G.lineTo(X(x,0)-6,Z(0)+6);G.fill();
+  G.font='bold 10px system-ui';G.fillText('GPS 🏁 DESTINATION',8,13)}
+let frame=0;
+const clock=new T.Clock(), pad=s=>String(s|0).padStart(2,'0');
+function update(dt){
+  const gas=held.gas||key.ArrowUp||key.KeyW, brk=held.brk||key.ArrowDown||key.KeyS;
+  const boost=(held.nit||key.Space)&&n>0;
+  n=Math.max(0,Math.min(1,n+dt*(boost?-.3:.07)));
+  const top=boost?80:52;
+  if(brk)v-=45*dt;else if(boost)v+=35*dt;else if(gas&&v<top)v+=18*dt;else v-=(v>top?20:7)*dt;
+  v=Math.max(0,Math.min(top+1,v));
+  const k=((key.ArrowRight||key.KeyD)?1:0)-((key.ArrowLeft||key.KeyA)?1:0);
+  if(k)wa+=(k*110-wa)*Math.min(1,dt*9);else if(!drag)wa*=Math.max(0,1-dt*8);
+  steer=wa/120;
+  x=Math.max(-7,Math.min(7,x+steer*dt*Math.min(v,30)*.45));
+  const dz=v*dt;d+=dz;bend.value=theme[4]*Math.sin(d*.006);
+  finish.visible=goal()-d<350;finish.position.z=d-goal();t+=dt;hit-=dt;shake=Math.max(0,shake-dt);
+  map.offset.y=rmap.offset.y=bmap.offset.y=(map.offset.y+dz/32)%1;
+  hills.forEach(h=>h.position.z=-200+d%100);
+  scenery.forEach(o=>{o.position.z+=dz;if(o.position.z>(o.userData.lim||28))o.position.z-=400});
+  traffic.forEach(c=>{
+    c.position.z+=(v-c.userData.v)*dt;
+    const p=c.position;
+    if(hit<=0&&Math.abs(p.x-x)<1.85&&Math.abs(p.z)<4){hit=2;shake=.6;v*=.25;c.userData.passed=true;c.userData.v=35;crash()}
+    if(p.z>4&&!c.userData.passed){c.userData.passed=true;passed++;}
+    if(p.z>30||p.z<-330){
+      let z=-rnd(180,300);
+      for(let i=0;i<8&&traffic.some(o=>o!==c&&Math.abs(o.position.z-z)<22);i++)z-=23;
+      place(c,z);c.userData.v=rnd(...theme[5])}
+  });
+  me.userData.flames.forEach(f=>{f.visible=boost;f.scale.z=rnd(.7,1.5)});
+  $('fx').style.opacity=boost?.8:0;$('fx').style.transform=`rotate(${rnd(0,7)}deg) scale(1.5)`;
+  if(A){eng.frequency.value=45+(v%18)*5+v;engG.gain.value=gas||boost?.11:.06;nitG.gain.value=boost?.45:0}
+  const left=Math.max(0,600-d*KM), sec=Math.max(0,LIMIT-t), clk=`${pad(sec/60)}:${pad(sec%60)}`;
+  $('prog').textContent=`🏁 ${Math.ceil(left)} KM · ⏱ ${clk}`;$('prog').style.setProperty('--p',(100-left/6)+'%');
+  $('spd').textContent=(v*3.6|0)+' km/h';
+  const stage=Math.min(3,d/2500|0);if(stage!==k0)apply(stage);
+  jn.forEach(j=>{const u=j.userData,c=u.car;u.u=c.userData.u=(c.userData.u+u.dir*dt*.2+1)%1;const k=u.u,px=u.side*(6+50*k*k)+u.dir*1.5;
+    c.position.set(px,height(px,u.z0-60*k)*u.roads.scale.y,-60*k);c.rotation.y=Math.atan2(-u.side*100*k*u.dir,60*u.dir)});
+  gps();
+  if(frame++%6==0){dg.fillStyle='#05101c';dg.fillRect(0,0,256,96);dg.textAlign='center';dg.fillStyle='#3ee6ff';dg.font='bold 48px system-ui';dg.fillText(v*3.6|0,128,52);
+    dg.font='18px system-ui';dg.fillStyle='#fff';dg.fillText(`km/h · ${Math.ceil(left)} KM · ${clk}`,128,82);dg.fillStyle='#ff3b4a';dg.fillRect(16,8,224*n,6);dt2.needsUpdate=true}
+  if(left<=0||sec<=0){won=true;
+    menu(left<=0?`You drove 600 KM in ${pad(t/60)}:${pad(t%60)}.`:`${Math.ceil(left)} KM were left.`,left<=0?'Drive Again':'Try Again',left<=0?'🏆 DESTINATION REACHED! YOU WIN!':'⏱ TIME UP')}
+  $('nit').style.setProperty('--n',n*100+'%');
+}
+S.traverse(o=>o.frustumCulled=false);
+reset();
+R.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.05);
+  if(run)update(dt);
+  W.style.transform=`rotate(${wa}deg)`;
+  const inside=view===1, q=()=>rnd(-shake,shake)*(inside?.15:1);
+  me.position.x=x;me.rotation.y=-steer*.12;me.visible=!inside&&!(hit>0&&(hit*10|0)%2);
+  cab.visible=inside;cab.position.set(x-.35,1.5,.3);cab.scale.x=Math.max(.38,Math.min(1.25,C.aspect/1.25));W.style.opacity=inside?.07:1;
+  hold3.scale.x=1/cab.scale.x;sw.rotation.z=-wa*Math.PI/180;
+  if(inside){C.position.set(x-.35+q(),1.5+q(),.3);C.lookAt(x-.35,1.36,-10)}
+  else{const [cy,cz]=view?[1.15,-2.6]:[2.6,6.2], wide=!view&&C.aspect<1?1.3:1;
+    C.position.set(x*(view?1:.75)+q(),cy*wide+q(),cz*wide);C.lookAt(x*(view?1:.85),view?1:1.2,-14)}
+  if(view===2)me.visible=false;
+  C.fov+=((inside?75:65)+(v>55?10:0)-C.fov)*dt*4;C.updateProjectionMatrix();
+  comp.render();
+});
+</script>
+</body>
+</html>
