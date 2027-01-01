@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unlimited 5-Letter Word Guess Puzzle Online Free (No Download)</title>
+<meta name="description" content="Play Unlimited 5-Letter Word Guess Puzzle online free in your browser! Solve endless 5-letter word challenges with color clues and hints. No download, Chromebook ready.">
+<meta name="keywords" content="unlimited 5 letter word puzzle game online free, play word guess game browser no download, free daily unlimited word brain game, word puzzle for adults chromebook">
+<style>
+:root{--bg:#171433;--panel:#241f4d;--line:#4b4486;--text:#f7f5ff;--key:#7d76b5;--g:#23865a;--y:#a87400;--x:#3b3b47;--hi:#ff8fb1}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--hi)}
+#game{height:100vh;height:100dvh;min-height:520px;max-width:500px;margin:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+header{text-align:center}
+h1{font-size:clamp(1rem,4.6vw,1.35rem)}
+.bar{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:6px;font-size:.85rem;flex-wrap:wrap}
+.bar button{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 12px}
+.bar button:disabled{opacity:.45;cursor:default}
+#msg{min-height:1.3em;text-align:center;color:var(--hi);font-weight:600;font-size:.9rem}
+#wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#board{display:grid;gap:5px}
+.row{display:grid;grid-template-columns:repeat(5,var(--t,52px));gap:5px}
+.tile{height:var(--t,52px);border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:calc(var(--t,52px)*.52);font-weight:800;text-transform:uppercase}
+.tile.filled{border-color:var(--text)}
+.tile.flip{animation:flip .5s ease}
+@keyframes flip{50%{transform:rotateX(90deg)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%,75%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
+.g{background:var(--g)!important;border-color:var(--g)!important}
+.y{background:var(--y)!important;border-color:var(--y)!important}
+.x{background:var(--x)!important;border-color:var(--x)!important}
+.kr{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.key{flex:1;height:clamp(42px,7.5vh,56px);background:var(--key);border-radius:6px;font-weight:700;text-transform:uppercase;user-select:none}
+.key.wide{flex:1.6;font-size:.75rem}
+.gap{flex:.5}
+#modal{position:fixed;inset:0;background:#0b0920cc;display:none;place-items:center;padding:20px;z-index:5}
+#modal.show{display:grid}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:22px;text-align:center;width:100%;max-width:320px}
+.card p{margin:10px 0;line-height:1.5}
+#next{background:var(--g);border-radius:10px;padding:12px 24px;font-weight:700;width:100%}
+article{max-width:680px;margin:auto;padding:32px 18px 48px;line-height:1.7;border-top:1px solid var(--line)}
+article h2{font-size:1.25rem;margin:24px 0 8px}
+article h3{font-size:1rem;margin-top:14px}
+article ul{padding-left:20px}
+@media (prefers-reduced-motion:reduce){.tile.flip,.shake{animation:none}}
+</style>
+</head>
+<body>
+<main id="game">
+  <header>
+    <h1>Unlimited 5-Letter Word Guess</h1>
+    <div class="bar">
+      <span>Streak <b id="streak">0</b></span>
+      <span>Best <b id="best">0</b></span>
+      <button id="hint">Hint</button>
+      <button id="mute">Sound on</button>
+    </div>
+  </header>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div id="wrap"><div id="board"></div></div>
+  <div id="kb"></div>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="card">
+    <h2 id="mt"></h2>
+    <p id="mb"></p>
+    <button id="next">Next Word</button>
+  </div>
+</div>
+
+<article>
+<h2>About Unlimited 5-Letter Word Guess Puzzle</h2>
+<p>Unlimited 5-Letter Word Guess Puzzle is a free vocabulary brain teaser that you can enjoy directly in your web browser. Each round hides one common English word made of exactly five letters, and your job is to uncover it using logic, spelling knowledge, and careful deduction. Unlike daily word games that give you a single puzzle and ask you to return tomorrow, this version starts a fresh challenge whenever you are ready. There is nothing to download, no account to create, and no timer rushing your decisions. Play one quick round during a coffee break, or settle in for a long session and see how many words you can solve in a row without missing.</p>
+
+<h2>How to Play &amp; Game Rules</h2>
+<p>Type any five-letter word using your physical keyboard or the on-screen keys, then press Enter. The tiles flip over and reveal color clues. Green means the letter is correct and sits in the right position. Yellow means the letter appears in the answer but belongs in a different spot. Dark gray means the letter is not in the word, or that no further copies of it remain. You have six attempts to find the hidden answer, so use every clue before guessing again. The keyboard changes color too, which helps you track letters you have already tested. If you feel stuck, press the Hint button once per round to reveal one correct letter and its exact position.</p>
+
+<h2>Key Features</h2>
+<ul>
+<li><strong>Unlimited rounds:</strong> a built-in collection of more than 300 common words lets you start a new puzzle immediately after every win or loss, with no daily waiting period.</li>
+<li><strong>Flexible controls:</strong> large touch-friendly keys work on phones and tablets, while desktop and Chromebook players can type naturally, submit with Enter, and correct mistakes with Backspace.</li>
+<li><strong>Saved streaks:</strong> your current and best winning streaks are stored in your browser, giving you a personal record to beat on your next visit.</li>
+<li><strong>Helpful hints:</strong> reveal a single letter when a puzzle becomes especially tricky.</li>
+<li><strong>Optional sound:</strong> enjoy gentle tapping effects and a short victory chime, or mute them with one button.</li>
+<li><strong>Lightweight design:</strong> the game runs without plugins, installations, or external libraries.</li>
+</ul>
+
+<h2>Frequently Asked Questions (FAQs)</h2>
+<h3>How many rounds can I play each day?</h3>
+<p>As many as you like. Select Next Word after any round and another puzzle begins right away. Words are shuffled, so you will see the whole collection before repeats appear during one visit.</p>
+<h3>What is a good starting word?</h3>
+<p>Choose a word with common letters and several vowels, such as CRANE, SLATE, TRACE, or AUDIO. A strong opening guess quickly narrows the possibilities. Your second guess can then test new letters.</p>
+<h3>Can I play on a school Chromebook without downloading?</h3>
+<p>Yes, the game runs in a modern browser and needs no installation. Access still depends on your school’s network settings and rules, so play only when permitted.</p>
+</article>
+
+<script>
+const WORDS=[...new Set(`
+about above actor acute admit adopt adult after again agent agree ahead alarm album alert alike alive allow alone along alter amber angel anger angle angry ankle apple apply arena argue arise aroma array arrow aside asset audio avoid awake award aware
+bacon badge baker basic basin basis batch beach beard beast begin being below bench berry birth black blade blame blank blast blaze blend bless blind blink block bloom blown board boast bonus boost booth bound brain brake brand brass brave bread break breed brick bride brief bring brisk broad brook broom brown brush build bunch burst buyer
+cabin cable camel candy canoe cargo carry carve catch cause chain chair chalk champ chaos charm chart chase cheap check cheek cheer chess chest chief child chili chill choir chord civic claim clash class clean clear clerk click cliff climb cloak clock close cloth cloud clown coach coast cocoa coral couch count court cover crack craft crane crash crawl crazy cream creek crest crime crisp cross crowd crown crumb crush crust curve cycle
+daily dairy daisy dance dealt death debut decay delay delta dense depth diary dirty ditch diver dizzy dodge doubt dough draft drain drama drank drawn dread dream dress dried drift drill drink drive drove dwarf
+eager eagle early earth easel eight elbow elder elect elite empty enemy enjoy enter entry equal erase error essay event every exact exist extra
+fable faint fairy faith false fancy feast fence ferry fever fiber field fiery fifth fifty fight final first flame flash fleet flesh flick float flock flood floor flour fluid flute focus force forge forth forty forum found frame fresh front frost fruit fudge funny
+gauge ghost giant given glade glass gleam glide globe gloom glory glove grace grade grain grand grant grape graph grasp grass grave great greed green greet grief grill grind groan groom group grove growl grown guard guess guest guide guild
+habit happy hardy harsh haste hatch haven hazel heart heavy hedge hello hobby honey honor horse hotel hound house hover human humor
+ideal image imply index inner input issue ivory
+jelly jewel joint jolly judge juice juicy jumbo
+kayak kebab knack knead kneel knife knock known koala
+label labor lance large laser latch later laugh layer learn lease least leave ledge legal lemon level lever light lilac limit linen liver lobby local lodge lofty logic loose lorry lower loyal lucky lunar lunch
+magic major maker mango manor maple march marry marsh match maybe mayor medal media melon mercy merge merit merry metal meter might minor minus mirth model money month moral motor mound mount mouse mouth movie music
+naive nanny nerve never newly niche night ninja noble noise north notch novel nurse nylon
+oasis ocean offer often olive onion opera orbit order organ other otter ought ounce outer owner oxide
+paint panda panel panic paper party pasta paste patch pause peace peach pearl pedal penny perch phase phone photo piano piece pilot pinch pitch pixel pizza place plain plane plant plate plaza pluck plumb plume point polar porch pound power press price pride prime print prior prize probe proof proud prove pulse punch pupil puppy purse
+quack quail quake queen query quest queue quick quiet quilt quirk quite quota quote
+radar radio rainy raise rally ranch range rapid ratio raven reach react ready realm rebel refer reign relax relay reply rider ridge rifle right rigid rinse ripen risky rival river roast robin robot rocky rodeo rough round route royal rugby ruler rural
+salad salon sandy sauce scale scare scarf scene scent scold scoop scope score scout scrap screw scrub sense serve seven shade shaft shake shall shame shape share shark sharp shave sheep sheet shelf shell shift shine shiny shirt shock shore short shout shove shown shrub sight silky silly since siren skate skill skirt skull slate sleep sleet slice slide slope small smart smell smile smoke snack snail snake sneak snore solar solid solve sonic sorry sound south space spade spare spark speak spear speed spell spend spice spicy spike spine spoke spoon sport spray squad stack staff stage stain stair stake stale stalk stall stamp stand stare start state steam steel steep steer stern stick stiff still sting stock stone stool store stork storm story stove strap straw stray strip stuck study stuff stump style sugar suite sunny super surge swamp swarm swear sweat sweep sweet swell swift swing sword
+table taken tango taste teach tease teeth tempo tender tenth thank theft their theme there these thick thief thigh thing think third thorn those three threw throw thumb tiger tight timer tired title toast today token tonic tooth topic torch total touch tough towel tower toxic trace track trade trail train trait trash treat trend trial tribe trick tried troop trout truck truly trunk trust truth tulip tumor tutor twice twist
+uncle under union unite unity until upper upset urban usage usher usual
+vague valid value valve vapor vault venue verse video vigor villa vinyl viola viper virus visit vital vivid vocal voice voter vowel
+wagon waist waste watch water weary weave wedge weigh weird whale wharf wheat wheel where which while whirl white whole whose widen width wield windy wiser witch woman world worry worse worst worth would wound woven wrath wreck wrist write wrong
+yacht yearn yeast yield young yours youth zebra zesty
+`.trim().split(/\s+/).filter(w=>w.length===5))];
+
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem('wg_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('wg_'+k,v)}catch(e){}}};
+let streak=+store.get('streak')||0,best=+store.get('best')||0,muted=store.get('muted')==='1';
+let bag=[],answer,guess,row,busy,over,hinted,known,ac;
+
+function tone(freq,dur=.06,delay=0){
+  if(muted)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+    o.frequency.value=freq;
+    g.gain.setValueAtTime(.06,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(ac.destination);
+    o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+function stats(){
+  $('streak').textContent=streak;$('best').textContent=best;
+  $('mute').textContent=muted?'Sound off':'Sound on';
+}
+function say(t){$('msg').textContent=t}
+
+function newRound(){
+  if(!bag.length)bag=WORDS.filter(w=>w!==answer).sort(()=>Math.random()-.5);
+  answer=bag.pop();guess='';row=0;busy=over=hinted=false;known=new Set();
+  $('board').innerHTML=('<div class="row">'+'<div class="tile"></div>'.repeat(5)+'</div>').repeat(6);
+  document.querySelectorAll('.key').forEach(k=>k.classList.remove('g','y','x'));
+  $('modal').classList.remove('show');$('hint').disabled=false;
+  say('Guess the 5-letter word');
+}
+function draw(){
+  [...$('board').children[row].children].forEach((t,i)=>{
+    t.textContent=guess[i]||'';t.classList.toggle('filled',!!guess[i]);
+  });
+}
+function score(g){
+  const res=Array(5).fill('x'),left={};
+  for(let i=0;i<5;i++){
+    if(g[i]===answer[i])res[i]='g';
+    else left[answer[i]]=(left[answer[i]]||0)+1;
+  }
+  for(let i=0;i<5;i++)if(res[i]!=='g'&&left[g[i]]>0){res[i]='y';left[g[i]]--}
+  return res;
+}
+function reject(text){
+  const r=$('board').children[row];
+  say(text);r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake');
+}
+function paintKey(l,c){
+  const k=document.querySelector(`[data-k="${l}"]`),rank={x:1,y:2,g:3};
+  const old=['g','y','x'].find(n=>k.classList.contains(n));
+  if(!old||rank[c]>rank[old]){k.classList.remove('x','y','g');k.classList.add(c)}
+}
+function submit(){
+  if(guess.length<5)return reject('Not enough letters');
+  if(!/[aeiouy]/.test(guess))return reject('Enter a real word');
+  busy=true;say('');
+  const g=guess,res=score(g),tiles=$('board').children[row].children;
+  res.forEach((c,i)=>setTimeout(()=>{
+    tiles[i].classList.add('flip');tone(320+i*60);
+    setTimeout(()=>tiles[i].classList.add(c),250);
+  },i*250));
+  setTimeout(()=>{
+    res.forEach((c,i)=>{paintKey(g[i],c);if(c==='g')known.add(i)});
+    busy=false;
+    if(g===answer)return end(true);
+    row++;guess='';
+    if(row===6)end(false);
+  },1550);
+}
+function end(won){
+  over=true;$('hint').disabled=true;
+  streak=won?streak+1:0;best=Math.max(best,streak);
+  store.set('streak',streak);store.set('best',best);stats();
+  if(won)[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.12));
+  $('mt').textContent=won?'You solved it!':'Out of guesses';
+  $('mb').innerHTML=`The word was <b>${answer.toUpperCase()}</b><br>Streak ${streak}, best ${best}`;
+  $('next').textContent=won?'Next Word':'Play Again';
+  setTimeout(()=>{$('modal').classList.add('show');$('next').focus()},400);
+}
+function press(k){
+  if(busy||over)return;
+  if(k==='enter')return submit();
+  if(k==='back')guess=guess.slice(0,-1);
+  else if(guess.length<5)guess+=k;
+  else return;
+  tone(440,.04);say('');draw();
+}
+
+['qwertyuiop','asdfghjkl','zxcvbnm'].forEach((letters,n)=>{
+  const r=document.createElement('div');r.className='kr';
+  const keys=[...letters];
+  if(n===2){keys.unshift('enter');keys.push('back')}
+  if(n===1)r.innerHTML='<span class="gap"></span>';
+  keys.forEach(k=>{
+    const b=document.createElement('button');
+    b.className='key'+(k.length>1?' wide':'');b.dataset.k=k;
+    b.textContent=k==='back'?'⌫':k;
+    if(k==='back')b.setAttribute('aria-label','Backspace');
+    b.onclick=()=>{press(k);b.blur()};
+    r.appendChild(b);
+  });
+  if(n===1)r.insertAdjacentHTML('beforeend','<span class="gap"></span>');
+  $('kb').appendChild(r);
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||over)return;
+  if(e.key==='Enter'&&e.target.closest('.bar'))return;
+  const k=e.key.toLowerCase();
+  if(/^[a-z]$/.test(k))press(k);
+  else if(k==='enter'){e.preventDefault();press('enter')}
+  else if(k==='backspace'){e.preventDefault();press('back')}
+});
+
+$('hint').onclick=e=>{
+  e.currentTarget.blur();
+  if(busy||over||hinted)return;
+  const open=[0,1,2,3,4].filter(i=>!known.has(i));
+  const i=open[Math.random()*open.length|0];
+  hinted=true;$('hint').disabled=true;
+  say(`Hint: letter ${i+1} is ${answer[i].toUpperCase()}`);
+};
+$('mute').onclick=e=>{muted=!muted;store.set('muted',muted?'1':'0');stats();e.currentTarget.blur()};
+$('next').onclick=newRound;
+
+function fit(){
+  const w=$('wrap');
+  const t=Math.min((w.clientHeight-30)/6,(w.clientWidth-30)/5,62);
+  $('board').style.setProperty('--t',Math.max(t,30)+'px');
+}
+addEventListener('resize',fit);
+stats();newRound();fit();
+</script>
+</body>
+</html>
