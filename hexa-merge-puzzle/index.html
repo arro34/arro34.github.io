@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hexa Number Merge Puzzle Online Free - 2048 Hexagon Game</title>
+<meta name="description" content="Play Hexa Number Merge Puzzle online free with no download! Drag and merge matching hexagon numbers in this relaxing 2048 brain game for PC, mobile, and Chromebook.">
+<meta name="keywords" content="hexa merge number puzzle online free, 2048 hexagon merge game no download, free hex number puzzle browser game, relaxing brain merge game for adults, unblocked hexa puzzle chromebook">
+<style>
+:root{color-scheme:dark;--bg:#141132;--panel:#221d4d;--line:#3b3480;--text:#f1efff;--soft:#b9b4e6;--gold:#ffd166}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Trebuchet MS",system-ui,sans-serif;line-height:1.65}
+#game{max-width:420px;margin:0 auto;padding:10px;text-align:center;position:relative;user-select:none;-webkit-user-select:none}
+h1{font-size:1.25rem}
+.bar{display:flex;gap:8px;margin:8px 0}
+.bar div,.bar button{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 2px;color:var(--text);font:inherit;font-size:.82rem}
+.bar b{display:block;font-size:1.25rem;color:var(--gold)}
+button{cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold)}
+button.on{background:#c0366b;border-color:#ff8ab5}
+canvas{display:block;margin:0 auto;width:min(100%,400px,calc((100vh - 170px)*.77));min-width:280px;touch-action:none;cursor:pointer}
+#msg{min-height:1.6em;color:var(--soft);font-size:.85rem}
+#over{position:absolute;inset:0;background:rgba(14,11,38,.9);display:none;flex-direction:column;justify-content:center;align-items:center;gap:12px;border-radius:16px}
+#over button{background:var(--gold);color:#201400;border:0;border-radius:30px;padding:12px 32px;font:bold 1rem inherit}
+article{max-width:680px;margin:32px auto;padding:0 20px 40px;color:var(--soft)}
+h2{color:var(--text);font-size:1.3rem;margin:24px 0 8px}
+h3{color:var(--gold);font-size:1rem;margin:14px 0 4px}
+ul{padding-left:20px}
+</style>
+</head>
+<body>
+<main id="game">
+<h1>Hexa Number Merge Puzzle</h1>
+<div class="bar"><div>Score<b id="score">0</b></div><div>Best<b id="best">0</b></div></div>
+<canvas id="c" aria-label="Honeycomb game board and tile tray"></canvas>
+<p id="msg" role="status"></p>
+<div class="bar"><button id="ham"></button><button id="mute"></button><button id="re">↻ Restart</button></div>
+<div id="over"><h2>No More Moves - Game Over</h2><p id="final"></p><button id="again">Play Again</button></div>
+</main>
+
+<article>
+<h2>About Hexa Number Merge Puzzle</h2>
+<p>Hexa Number Merge Puzzle is a free online brain teaser that brings the familiar doubling challenge of 2048 to a honeycomb board. Instead of sliding square tiles, you place glowing hexagons one move at a time and plan how matching numbers will connect. Each hexagon can touch up to six neighbors, so a single well-chosen spot can open surprising merge paths. The rules take moments to learn, yet building higher tiles rewards patience and careful thinking. There is nothing to install and no account to create: open the page in your web browser and start playing. Whether you have five minutes on a break or want a relaxing number puzzle for a quiet evening, this hex merge game fits comfortably.</p>
+
+<h2>How to Play &amp; Game Controls</h2>
+<p>The tray below the board shows your next piece, either a single hexagon or a connected pair. Tap or click the tray to rotate a pair through six directions. Then drag the piece onto an empty space, or simply tap a slot on the grid to place it there. With a mouse, hovering over the board previews the position before you click.</p>
+<p>When three or more touching hexagons share the same number, they merge into one tile of the next value. For example, three 4s become a single 8. If that new 8 touches two other 8s, another merge happens automatically, creating a chain combo worth extra points. The game ends when your current piece no longer fits and your hammers are used up.</p>
+
+<h2>Key Features</h2>
+<ul>
+<li>Smooth drag-and-drop controls on touch screens, with simple tap-to-place as an alternative for quick, precise moves.</li>
+<li>Mouse support for desktop computers, including a placement preview before you commit.</li>
+<li>Combo multipliers that reward chain reactions, so planning two or three merges ahead pays off.</li>
+<li>A saved best score stored in your browser, giving you a personal record to beat on your next visit.</li>
+<li>A hammer helper that removes one troublesome tile; you start with three and earn another each time you reach a new highest tile of 64 or more.</li>
+<li>Gentle merge chimes with a mute button for classrooms, offices and shared spaces.</li>
+<li>Responsive design that works on phones, tablets, PCs and Chromebooks without any download.</li>
+</ul>
+
+<h2>Frequently Asked Questions (FAQs)</h2>
+<h3>What is the best strategy to reach 2048 and beyond?</h3>
+<p>Keep your largest tiles near one edge, build smaller numbers beside them in descending order, and leave open neighboring spaces so pairs always have room. Save hammers for tiles that block a chain.</p>
+<h3>Can I play on a school Chromebook without downloading?</h3>
+<p>Yes. The game runs entirely in the browser, with no installation or extension. Your school’s network rules still apply, so access depends on whether the website is allowed.</p>
+<h3>Does it support mobile touch screens?</h3>
+<p>Yes. Drag pieces with your finger or tap to place them. The game area will not scroll while you drag, so your moves stay accurate.</p>
+</article>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d');
+const W=400,H=520,S=38,R=Math.sqrt(3),TRAY=442;
+const DIRS=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+const COL={2:'#4cc9f0',4:'#4895ef',8:'#7b5cff',16:'#b14cf0',32:'#f0479b',64:'#ff5a5f',128:'#ff8c32',256:'#ffbe0b',512:'#9ddc3f',1024:'#2fd089'};
+const cells=[];
+for(let r=-2;r<=2;r++)for(let q=-2;q<=2;q++)if(Math.abs(q+r)<=2)cells.push({q,r,k:q+','+r,x:200+S*R*(q+r/2),y:190+S*1.5*r});
+const map=Object.fromEntries(cells.map(c=>[c.k,c]));
+const get=(q,r)=>map[q+','+r];
+const near=c=>DIRS.map(d=>get(c.q+d[0],c.r+d[1])).filter(Boolean);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+let score,best=+store.get('hexaBest')||0,muted=store.get('hexaMute')==='1',hammers,hammer,piece,top,busy,done,drag=null,hover=null,flying=[],game=0,ac;
+
+function beep(freq,delay=0){
+  if(muted)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+    o.frequency.value=freq;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3);
+  }catch(e){}
+}
+function rand(){
+  const pool=[2,2,2,4,4,8];if(top>=64)pool.push(16);
+  return pool[Math.random()*pool.length|0];
+}
+function next(){piece={v:Math.random()<.55?[rand(),rand()]:[rand()],rot:0}}
+function offsets(){return piece.v.length>1?[[0,0],DIRS[piece.rot]]:[[0,0]]}
+function pts(){return offsets().map(([q,r])=>[S*R*(q+r/2),S*1.5*r])}
+function mid(){const p=pts();return[p.reduce((a,b)=>a+b[0],0)/p.length,p.reduce((a,b)=>a+b[1],0)/p.length]}
+function slots(a){
+  if(!a)return null;
+  const s=offsets().map(([q,r])=>get(a.q+q,a.r+r));
+  return s.every(c=>c&&!c.v)?s:null;
+}
+function nearest(px,py){
+  return cells.find(c=>Math.hypot(c.x-px,c.y-py)<S*.87)||null;
+}
+function fits(){
+  const empty=cells.filter(c=>!c.v);
+  return piece.v.length<2?empty.length>0:empty.some(c=>near(c).some(n=>!n.v));
+}
+function group(c){
+  const g=[c];
+  for(const a of g)for(const n of near(a))if(n.v===c.v&&!g.includes(n))g.push(n);
+  return g;
+}
+async function place(a){
+  const s=slots(a);
+  if(!s){$('msg').textContent='That doesn’t fit. Pick open slots or tap the tray to rotate.';beep(150);return}
+  busy=true;const run=game;$('msg').textContent='';
+  s.forEach((c,i)=>{c.v=piece.v[i];c.pop=performance.now()});
+  piece=null;beep(330);
+  let combo=0,found=true;
+  while(found){
+    found=false;
+    for(const c of s){
+      if(!c.v)continue;
+      const g=group(c);if(g.length<3)continue;
+      await new Promise(r=>setTimeout(r,200));if(run!==game)return;
+      found=true;combo++;
+      const old=c.v,now=performance.now();
+      g.slice(1).forEach(n=>{flying.push({a:n,b:c,v:old,t:now});n.v=0});
+      c.v=old*2;c.pop=now+150;
+      score+=c.v*g.length*combo;
+      if(c.v>top){top=c.v;if(top>=64)hammers++}
+      beep(440+combo*110);beep(660+combo*110,.08);
+      if(combo>1)$('msg').textContent='Chain combo x'+combo+'!';
+      await new Promise(r=>setTimeout(r,200));if(run!==game)return;
+    }
+  }
+  next();busy=false;update();
+}
+function update(){
+  if(score>best){best=score;store.set('hexaBest',best)}
+  $('score').textContent=score;$('best').textContent=best;
+  $('ham').textContent='🔨 Hammer ('+hammers+')';
+  $('ham').classList.toggle('on',hammer);
+  $('mute').textContent=muted?'🔇 Unmute':'🔊 Mute';
+  if(piece&&!fits()){
+    if(hammers>0)$('msg').textContent='No room! Use the Hammer to clear a tile.';
+    else{done=true;$('final').textContent='Final score: '+score+' · Highest tile: '+top;$('over').style.display='flex'}
+  }
+}
+function reset(){
+  game++;cells.forEach(c=>{c.v=0;c.pop=0});
+  score=0;hammers=3;hammer=busy=done=false;top=2;flying=[];drag=hover=null;
+  $('over').style.display='none';$('msg').textContent='Drag the piece up, or tap a slot.';
+  next();update();
+}
+
+function hex(px,py,v,scale=1,alpha=1){
+  const r=(S-3)*scale;
+  x.save();x.globalAlpha=alpha;x.beginPath();
+  for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/2;x.lineTo(px+r*Math.cos(a),py+r*Math.sin(a))}
+  x.closePath();
+  if(v){
+    const col=COL[v]||'#ffd700';
+    x.shadowColor=col;x.shadowBlur=14;x.fillStyle=col;x.fill();x.shadowBlur=0;
+    const g=x.createLinearGradient(px,py-r,px,py+r);
+    g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.45,'rgba(255,255,255,.05)');g.addColorStop(1,'rgba(0,0,0,.25)');
+    x.fillStyle=g;x.fill();
+    x.font='bold '+(v>999?19:24)*scale+'px Trebuchet MS,sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.lineWidth=3;x.strokeStyle='rgba(20,10,50,.6)';x.strokeText(v,px,py);x.fillStyle='#fff';x.fillText(v,px,py);
+  }else{x.fillStyle='#221d4d';x.fill();x.strokeStyle='#3b3480';x.lineWidth=2;x.stroke()}
+  x.restore();
+}
+function draw(t){
+  x.clearRect(0,0,W,H);
+  for(const c of cells){
+    hex(c.x,c.y,0);
+    if(c.v){const p=(t-c.pop)/250;hex(c.x,c.y,c.v,p>0&&p<1?1+Math.sin(p*Math.PI)*.22:1)}
+  }
+  flying=flying.filter(f=>t-f.t<180);
+  for(const f of flying){const p=Math.max(0,(t-f.t)/180);hex(f.a.x+(f.b.x-f.a.x)*p,f.a.y+(f.b.y-f.a.y)*p,f.v,1-p*.4)}
+  x.fillStyle='#1c1842';x.fillRect(40,368,320,148);
+  if(piece){
+    const moving=drag&&drag.moved,at=moving?anchorPoint():null;
+    const target=moving?nearest(at[0],at[1]):hover,s=!hammer&&slots(target);
+    if(s)s.forEach((c,i)=>hex(c.x,c.y,piece.v[i],1,.4));
+    const m=mid(),o=moving?at:[200-m[0],TRAY-m[1]];
+    pts().forEach((p,i)=>hex(o[0]+p[0],o[1]+p[1],piece.v[i]));
+  }
+  requestAnimationFrame(draw);
+}
+function pos(e){const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
+function anchorPoint(){const m=mid();return[drag.p[0]-m[0],drag.p[1]-m[1]-drag.lift]}
+
+cv.onpointerdown=e=>{
+  if(busy||done||drag)return;
+  const p=pos(e);
+  drag={id:e.pointerId,start:p,p,tray:p[1]>360,moved:false,lift:e.pointerType==='touch'?70:0};
+  cv.setPointerCapture(e.pointerId);
+};
+cv.onpointermove=e=>{
+  const p=pos(e);
+  if(!drag){hover=e.pointerType==='mouse'?nearest(...p):null;return}
+  if(e.pointerId!==drag.id)return;
+  drag.p=p;
+  if(drag.tray&&Math.hypot(p[0]-drag.start[0],p[1]-drag.start[1])>10)drag.moved=true;
+};
+cv.onpointerup=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  drag.p=pos(e);const d=drag,at=anchorPoint();drag=null;hover=null;
+  if(busy||done)return;
+  if(d.tray){
+    if(d.moved){const c=nearest(...at);if(c)place(c)}
+    else if(piece.v.length>1){piece.rot=(piece.rot+1)%6;beep(520)}
+    return;
+  }
+  const c=nearest(...d.p);if(!c)return;
+  if(hammer){
+    if(c.v){c.v=0;hammers--;hammer=false;beep(120);$('msg').textContent='Tile removed.';update()}
+  }else place(c);
+};
+cv.onpointercancel=()=>drag=null;
+cv.onpointerleave=()=>hover=null;
+$('ham').onclick=()=>{
+  if(busy||done||!hammers)return;
+  hammer=!hammer;$('msg').textContent=hammer?'Tap a tile to delete it.':'';update();
+};
+$('mute').onclick=()=>{muted=!muted;store.set('hexaMute',muted?'1':'0');update()};
+$('re').onclick=$('again').onclick=reset;
+
+const dpr=Math.min(window.devicePixelRatio||1,3);
+cv.width=W*dpr;cv.height=H*dpr;x.scale(dpr,dpr);
+reset();requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
